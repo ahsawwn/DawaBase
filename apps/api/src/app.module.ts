@@ -11,6 +11,7 @@ import { GenericsModule } from './generics/generics.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ManufacturersModule } from './manufacturers/manufacturers.module';
 import { SearchModule } from './search/search.module';
+import { SourcesModule } from './sources/sources.module';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 
 @Module({
@@ -34,6 +35,7 @@ import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
     CategoriesModule,
     ManufacturersModule,
     SearchModule,
+    SourcesModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
