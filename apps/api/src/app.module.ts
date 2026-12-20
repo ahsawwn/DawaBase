@@ -4,6 +4,9 @@ import { AppController } from './app.controller';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { MedicinesModule } from './medicines/medicines.module';
+import { GenericsModule } from './generics/generics.module';
+import { CategoriesModule } from './categories/categories.module';
+import { ManufacturersModule } from './manufacturers/manufacturers.module';
 
 @Module({
   imports: [
@@ -11,6 +14,9 @@ import { MedicinesModule } from './medicines/medicines.module';
     PrismaModule,
     HealthModule,
     MedicinesModule,
+    GenericsModule,
+    CategoriesModule,
+    ManufacturersModule,
   ],
   controllers: [AppController],
 })
