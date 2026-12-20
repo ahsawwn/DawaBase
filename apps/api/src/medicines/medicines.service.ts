@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { ListMedicinesDto } from './dto/list-medicines.dto';
+import { PaginatedResponse } from '../common/dto/paginated.dto';
+import { ListMedicinesDto, MEDICINE_SORT_FIELDS } from './dto/list-medicines.dto';
 import { MedicineResponseDto } from './dto/medicine-response.dto';
 
 const MEDICINE_INCLUDE = {
@@ -18,12 +19,14 @@ type MedicineWithRelations = Prisma.MedicineGetPayload<{
 export class MedicinesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(dto: ListMedicinesDto): Promise<{
-    items: MedicineResponseDto[];
-    total: number;
-    limit: number;
-    offset: number;
-  }> {
+  async list(
+    dto: ListMedicinesDto,
+  ): Promise<PaginatedResponse<MedicineResponseDto>> {
+    const sort = dto.sort ?? 'name';
+    if (!MEDICINE_SORT_FIELDS.includes(sort)) {
+      throw new BadRequestException(`Invalid sort field: ${sort}`);
+    }
+
     const where: Prisma.MedicineWhereInput = { isActive: true };
 
     if (dto.q) {
@@ -43,18 +46,20 @@ export class MedicinesService {
       this.prisma.medicine.findMany({
         where,
         include: MEDICINE_INCLUDE,
-        orderBy: { name: 'asc' },
+        orderBy: { [sort]: dto.order ?? 'asc' },
         skip: dto.offset,
         take: dto.limit,
       }),
       this.prisma.medicine.count({ where }),
     ]);
 
+    const items = medicines.map(toMedicineResponse);
     return {
-      items: medicines.map(toMedicineResponse),
+      items,
       total,
       limit: dto.limit,
       offset: dto.offset,
+      hasMore: dto.offset + items.length < total,
     };
   }
 

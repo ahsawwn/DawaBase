@@ -1,7 +1,13 @@
 import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { MedicinesService } from './medicines.service';
-import { ListMedicinesDto } from './dto/list-medicines.dto';
+import { ListMedicinesDto, MEDICINE_SORT_FIELDS } from './dto/list-medicines.dto';
 
 @ApiTags('medicines')
 @Controller('medicines')
@@ -11,6 +17,18 @@ export class MedicinesController {
   @Get()
   @ApiOperation({ summary: 'List medicines' })
   @ApiOkResponse({ description: 'Paginated list of medicines' })
+  @ApiQuery({
+    name: 'sort',
+    required: false,
+    enum: MEDICINE_SORT_FIELDS,
+    description: 'Field to sort by (default: name)',
+  })
+  @ApiQuery({
+    name: 'order',
+    required: false,
+    enum: ['asc', 'desc'],
+    description: 'Sort order (default: asc)',
+  })
   list(@Query() dto: ListMedicinesDto) {
     return this.svc.list(dto);
   }

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { PaginatedResponse } from '../common/dto/paginated.dto';
 import {
   ManufacturerDetailResponseDto,
   ManufacturerResponseDto,
@@ -9,12 +10,12 @@ import {
 export class ManufacturersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(): Promise<{ items: ManufacturerResponseDto[]; total: number }> {
+  async list(): Promise<PaginatedResponse<ManufacturerResponseDto>> {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.manufacturer.findMany({ orderBy: { name: 'asc' } }),
       this.prisma.manufacturer.count(),
     ]);
-    return { items, total };
+    return { items, total, limit: total, offset: 0, hasMore: false };
   }
 
   async findById(id: number): Promise<ManufacturerDetailResponseDto> {
