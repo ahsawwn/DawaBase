@@ -26,6 +26,31 @@ In another terminal:
 pnpm dev:mobile
 ```
 
+## API Endpoints
+
+- `GET /v1` — API metadata
+- `GET /v1/health` — health check (includes DB connectivity)
+- `GET /v1/medicines?q=&genericId=&manufacturerId=&categoryId=&dosageForm=&limit=&offset=` — search/list medicines
+- `GET /v1/medicines/:id` — medicine detail
+- `GET /v1/generics` · `GET /v1/generics/:id` — generics list/detail (detail includes `medicines[]`)
+- `GET /v1/categories` · `GET /v1/categories/:id` — categories list/detail (detail includes `medicines[]`)
+- `GET /v1/manufacturers` · `GET /v1/manufacturers/:id` — manufacturers list/detail (detail includes `medicines[]`)
+- `GET /docs` — Swagger UI
+
+Example search:
+
+```bash
+curl http://localhost:3000/v1/medicines?q=panadol
+```
+
+## Seeding
+
+```bash
+pnpm db:up
+pnpm --filter api exec prisma migrate dev
+pnpm --filter api exec prisma db seed
+```
+
 ## Tech stack
 
 | Layer   | Stack                                              |
