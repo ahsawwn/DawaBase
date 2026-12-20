@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Infrastructure metadata for DawaBase.
+/// Key/value pairs used for seed version, schema version,
+/// dataset refresh timestamps, and future feature flags.
+/// Kept permanently alongside the domain models added in Phase 1.
+model AppMeta {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+enum DosageForm {
+  TABLET
+  CAPSULE
+  SYRUP
+  SUSPENSION
+  INJECTION
+  INFUSION
+  DROPS
+  CREAM
+  OINTMENT
+  GEL
+  INHALER
+  SACHET
+  POWDER
+  PATCH
+  SUPPOSITORY
+  OTHER
+}
+
+model Category {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  description String?
+  medicines   Medicine[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Generic {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  description String?
+  medicines   Medicine[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Manufacturer {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  country   String?
+  website   String?
+  medicines Medicine[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Medicine {
+  id             Int          @id @default(autoincrement())
+  name           String
+  genericId      Int
+  generic        Generic      @relation(fields: [genericId], references: [id])
+  manufacturerId Int
+  manufacturer   Manufacturer @relation(fields: [manufacturerId], references: [id])
+  categoryId     Int?
+  category       Category?    @relation(fields: [categoryId], references: [id])
+  dosageForm     DosageForm
+  strength       String
+  packSize       String?
+  description    String?
+  pricePkr       Decimal?     @db.Decimal(10, 2)
+  isActive       Boolean      @default(true)
+
+  // --- Phase 3: provenance ---
+  sourceId       Int?
+  source         DataSource?  @relation(fields: [sourceId], references: [id])
+  sourceUrl      String?
+  sourceRecordId String?
+
+  // --- Phase 3: verification ---
+  verified       Boolean      @default(false)
+  verifiedAt     DateTime?
+  verifiedBy     String?
+
+  // --- Phase 3: sync tracking ---
+  lastSyncedAt   DateTime?
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([name, manufacturerId, strength, dosageForm])
+  @@index([name])
+  @@index([genericId])
+  @@index([manufacturerId])
+  @@index([categoryId])
+  @@index([sourceId])
+  @@index([verified])
+}
+
+/// A source we trust for medicine data.
+/// Each Medicine row can point to its origin via sourceId.
+model DataSource {
+  id          Int           @id @default(autoincrement())
+  code        String        @unique
+  name        String
+  description String?
+  homepageUrl String?
+  licenseType String?
+  isTrusted   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  medicines   Medicine[]
+  batches     ImportBatch[]
+
+  @@index([isTrusted])
+}
+
+enum ImportBatchStatus {
+  PENDING
+  SUCCEEDED
+  PARTIAL
+  FAILED
+}
+
+/// Audit log of every import run.
+/// Every time `pnpm import` runs, one row is created here.
+model ImportBatch {
+  id              Int               @id @default(autoincrement())
+  sourceId        Int?
+  source          DataSource?       @relation(fields: [sourceId], references: [id])
+  filename        String
+  status          ImportBatchStatus @default(PENDING)
+  startedAt       DateTime          @default(now())
+  completedAt     DateTime?
+  recordsRead     Int               @default(0)
+  recordsCreated  Int               @default(0)
+  recordsUpdated  Int               @default(0)
+  recordsSkipped  Int               @default(0)
+  recordsVerified Int               @default(0)
+  errorLog        Json?
+
+  @@index([status])
+  @@index([startedAt])
+}

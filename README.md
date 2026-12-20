@@ -1,3 +1,185 @@
 # DawaBase
 
+[![CI](https://github.com/ahsawwn/dawabase/actions/workflows/ci.yml/badge.svg)](https://github.com/ahsawwn/dawabase/actions/workflows/ci.yml)
+
 The open, free medicine database for Pakistan.
+
+## What is DawaBase?
+
+No free, open API exists for Pakistani medicine data — every hospital
+system, pharmacy app, and student project re-types the same brand,
+generic, category, and manufacturer info from PDFs. DawaBase fixes this
+with one clean, open-source REST API anyone can integrate.
+
+## Quick start
+
+```bash
+git clone <repo-url>
+cd dawabase
+pnpm install
+pnpm db:up
+cp apps/api/.env.example apps/api/.env
+pnpm dev:api
+```
+
+In another terminal:
+
+```bash
+pnpm dev:mobile
+```
+
+## API Endpoints
+
+- `GET /v1` — API metadata
+- `GET /v1/health` — health check (includes DB connectivity)
+- `GET /v1/medicines?q=&genericId=&manufacturerId=&categoryId=&dosageForm=&limit=&offset=` — search/list medicines
+- `GET /v1/medicines/:id` — medicine detail
+- `GET /v1/generics` · `GET /v1/generics/:id` — generics list/detail (detail includes `medicines[]`)
+- `GET /v1/categories` · `GET /v1/categories/:id` — categories list/detail (detail includes `medicines[]`)
+- `GET /v1/manufacturers` · `GET /v1/manufacturers/:id` — manufacturers list/detail (detail includes `medicines[]`)
+- `GET /v1/medicines?verified=true` — only human-verified medicines
+- `GET /v1/medicines?source=manufacturer-gsk-pk` — only medicines from one DataSource
+- `GET /v1/search?q=&limit=` — unified search across medicines, generics, manufacturers
+- `GET /v1/sources` — list DataSources with `medicineCount`
+- `GET /v1/sources/:code` — DataSource detail with its medicines
+- `GET /docs` — Swagger UI
+
+Example search:
+
+```bash
+curl http://localhost:3000/v1/medicines?q=panadol
+```
+
+## Sorting and Pagination
+
+All list endpoints return a paginated envelope:
+
+```json
+{ "items": [], "total": 0, "limit": 20, "offset": 0, "hasMore": false }
+```
+
+`/v1/medicines` supports:
+
+- `limit` — page size, 1-100, default 20
+- `offset` — page offset, default 0
+- `sort` — one of `name`, `pricePkr`, `createdAt`, `updatedAt` (default `name`)
+- `order` — `asc` or `desc` (default `asc`)
+
+`/v1/generics`, `/v1/categories`, `/v1/manufacturers` return all rows in one
+page (`limit` = `total`, `offset` = `0`, `hasMore` = `false`).
+
+## Error Responses
+
+Errors use a uniform envelope with a correlation id:
+
+```json
+{
+  "error": { "code": "BAD_REQUEST", "message": "Validation failed", "details": ["sort must be one of the following values: name, pricePkr, createdAt, updatedAt"], "status": 400 },
+  "requestId": "31f21d98-e995-421e-b158-07dfd47c8caf"
+}
+```
+
+```json
+{
+  "error": { "code": "NOT_FOUND", "message": "Medicine with id 999999 not found", "status": 404 },
+  "requestId": "28e9d42f-766e-470a-b267-73766fa91f1c"
+}
+```
+
+`requestId` echoes the `X-Request-Id` request header, or a generated UUID
+when none is sent — every response carries it back in the `x-request-id`
+header too.
+
+## Rate Limits
+
+Rate limit: 100 requests / minute per IP. Health endpoint is exempt. On
+exceeding, API responds 429 with `Retry-After` header. Override with
+`RATE_LIMIT` env var for non-production.
+
+## Testing
+
+```bash
+pnpm --filter api exec prisma db seed   # prerequisite: dev DB must be seeded
+pnpm --filter api test:e2e
+```
+
+## Try it out
+
+Open [docs/api.http](docs/api.http) in VSCode with the REST Client
+extension to run every endpoint with one click.
+
+## Deploy
+
+See [docs/deploy.md](docs/deploy.md) for deploying to Render, Zeabur, or
+self-hosting with Docker. Free-tier deployments sleep on idle — the first
+request after a sleep may take ~30s to respond while the service wakes up.
+
+## Seeding
+
+```bash
+pnpm db:up
+pnpm --filter api exec prisma migrate dev
+pnpm --filter api exec prisma db seed
+```
+
+The 29 seed medicines have NO source and are unverified. Use the import
+pipeline for real data.
+
+## Data provenance
+
+Every medicine can carry a traceable origin (`DataSource`) and a human
+verification flag — imports never overwrite a verified record. See
+[ADR-0005](docs/decisions/0005-data-provenance.md) for the model and
+[docs/importing.md](docs/importing.md) for the CSV format.
+
+### Importing data
+
+```bash
+pnpm db:up
+pnpm --filter api exec prisma migrate deploy
+pnpm --filter api exec prisma db seed
+pnpm --filter api run import prisma/import/demo.csv
+pnpm --filter api run verify 1 --by=ahsan
+```
+
+(`pnpm --filter api <script>` resolves to pnpm's own `import` subcommand,
+so these need the explicit `run`; the CSV path is relative to `apps/api`,
+since `--filter` changes the working directory there.)
+
+## Tech stack
+
+| Layer   | Stack                                              |
+| ------- | --------------------------------------------------- |
+| API     | NestJS 10, Prisma 5, PostgreSQL 16, @nestjs/swagger  |
+| Mobile  | Flutter, Riverpod, Dio, go_router                    |
+| DB      | Docker Compose (postgres:16-alpine + adminer)        |
+| Docs    | OpenAPI generated by @nestjs/swagger, served at /docs |
+
+## Project structure
+
+```
+apps/
+  api/            NestJS REST API (TypeScript)
+  mobile/         Flutter app
+packages/         future shared SDKs
+docs/
+  decisions/      ADRs
+  openapi/        generated spec (later)
+infra/
+  docker/         compose files (later)
+```
+
+## Phases
+
+- Phase 0 — repo scaffold, mobile scaffold, domain ADRs ✓
+- Phase 1 — domain models, read-only resource endpoints, seed data ✓
+- Phase 2 — production Dockerfile, CI, Render deploy config, Swagger cleanup ✓
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch model, commit
+conventions, and local setup.
+
+## License
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)

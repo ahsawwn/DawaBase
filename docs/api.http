@@ -1,0 +1,50 @@
+### Metadata
+GET http://localhost:3000/v1
+
+### Health
+GET http://localhost:3000/v1/health
+
+### List medicines (default)
+GET http://localhost:3000/v1/medicines
+
+### Search medicines — paracetamol
+GET http://localhost:3000/v1/medicines?q=paracetamol
+
+### Search medicines — paginated
+GET http://localhost:3000/v1/medicines?q=para&limit=5&offset=0
+
+### Sort by price descending
+GET http://localhost:3000/v1/medicines?sort=pricePkr&order=desc&limit=5
+
+### Medicine by id
+GET http://localhost:3000/v1/medicines/1
+
+### Non-existent medicine (404)
+GET http://localhost:3000/v1/medicines/999999
+
+### Invalid sort param (400)
+GET http://localhost:3000/v1/medicines?sort=invalid
+
+### Generics list
+GET http://localhost:3000/v1/generics
+
+### Generic by id
+GET http://localhost:3000/v1/generics/1
+
+### Categories list
+GET http://localhost:3000/v1/categories
+
+### Manufacturers list
+GET http://localhost:3000/v1/manufacturers
+
+### Manufacturer by id
+GET http://localhost:3000/v1/manufacturers/1
+
+### Unified search
+GET http://localhost:3000/v1/search?q=pan
+
+### Unified search (too short → 400)
+GET http://localhost:3000/v1/search?q=p
+
+### OpenAPI JSON
+GET http://localhost:3000/docs-json
