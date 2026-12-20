@@ -16,3 +16,75 @@ model AppMeta {
   value     Json
   updatedAt DateTime @updatedAt
 }
+
+enum DosageForm {
+  TABLET
+  CAPSULE
+  SYRUP
+  SUSPENSION
+  INJECTION
+  INFUSION
+  DROPS
+  CREAM
+  OINTMENT
+  GEL
+  INHALER
+  SACHET
+  POWDER
+  PATCH
+  SUPPOSITORY
+  OTHER
+}
+
+model Category {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  description String?
+  medicines   Medicine[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Generic {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  description String?
+  medicines   Medicine[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Manufacturer {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  country   String?
+  website   String?
+  medicines Medicine[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Medicine {
+  id             Int          @id @default(autoincrement())
+  name           String
+  genericId      Int
+  generic        Generic      @relation(fields: [genericId], references: [id])
+  manufacturerId Int
+  manufacturer   Manufacturer @relation(fields: [manufacturerId], references: [id])
+  categoryId     Int?
+  category       Category?    @relation(fields: [categoryId], references: [id])
+  dosageForm     DosageForm
+  strength       String
+  packSize       String?
+  description    String?
+  pricePkr       Decimal?     @db.Decimal(10, 2)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([name, manufacturerId, strength, dosageForm])
+  @@index([name])
+  @@index([genericId])
+  @@index([manufacturerId])
+  @@index([categoryId])
+}
