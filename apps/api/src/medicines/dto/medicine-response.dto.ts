@@ -61,6 +61,9 @@ export class MedicineResponseDto {
 
   @ApiProperty({ example: true })
   isActive!: boolean;
+
+  @ApiProperty({ example: false })
+  verified!: boolean;
 }
 
 export class MedicineListResponseDto {

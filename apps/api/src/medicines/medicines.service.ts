@@ -41,6 +41,9 @@ export class MedicinesService {
       where.manufacturerId = dto.manufacturerId;
     if (dto.categoryId !== undefined) where.categoryId = dto.categoryId;
     if (dto.dosageForm !== undefined) where.dosageForm = dto.dosageForm;
+    if (dto.verified !== undefined) where.verified = dto.verified;
+    if (dto.sourceId !== undefined) where.sourceId = dto.sourceId;
+    if (dto.source !== undefined) where.source = { code: dto.source };
 
     const [medicines, total] = await this.prisma.$transaction([
       this.prisma.medicine.findMany({
@@ -94,5 +97,6 @@ function toMedicineResponse(medicine: MedicineWithRelations): MedicineResponseDt
     description: medicine.description,
     pricePkr: medicine.pricePkr?.toString() ?? null,
     isActive: medicine.isActive,
+    verified: medicine.verified,
   };
 }
