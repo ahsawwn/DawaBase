@@ -11,9 +11,11 @@ import {
   ApiOperation,
   ApiParam,
   ApiQuery,
+  ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { HttpCacheInterceptor } from '../common/interceptors/http-cache.interceptor';
+import { ErrorResponseDto } from '../common/dto/error-response.dto';
 import { MedicinesService } from './medicines.service';
 import { ListMedicinesDto, MEDICINE_SORT_FIELDS } from './dto/list-medicines.dto';
 
@@ -38,6 +40,7 @@ export class MedicinesController {
     enum: ['asc', 'desc'],
     description: 'Sort order (default: asc)',
   })
+  @ApiResponse({ status: 400, description: 'Validation error', type: ErrorResponseDto })
   list(@Query() dto: ListMedicinesDto) {
     return this.svc.list(dto);
   }
@@ -46,6 +49,7 @@ export class MedicinesController {
   @UseInterceptors(HttpCacheInterceptor)
   @ApiOperation({ summary: 'Get a medicine by id' })
   @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 404, description: 'Medicine not found', type: ErrorResponseDto })
   get(@Param('id', ParseIntPipe) id: number) {
     return this.svc.findById(id);
   }
