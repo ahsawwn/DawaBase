@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsEnum,
   IsIn,
   IsInt,
@@ -56,6 +57,22 @@ export class ListMedicinesDto {
   @IsOptional()
   @IsEnum(DosageForm)
   dosageForm?: DosageForm;
+
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === 'true' || value === true,
+  )
+  @IsBoolean()
+  verified?: boolean;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  sourceId?: number;
+
+  @IsOptional()
+  @IsString()
+  source?: string;
 
   @ApiProperty({
     required: false,

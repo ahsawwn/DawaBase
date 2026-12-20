@@ -28,6 +28,20 @@ export class MedicineCategoryRefDto {
   name!: string;
 }
 
+export class MedicineSourceRefDto {
+  @ApiProperty({ example: 1 })
+  id!: number;
+
+  @ApiProperty({ example: 'manufacturer-gsk-pk' })
+  code!: string;
+
+  @ApiProperty({ example: 'GSK Pakistan' })
+  name!: string;
+
+  @ApiProperty({ nullable: true, required: false })
+  homepageUrl?: string | null;
+}
+
 export class MedicineResponseDto {
   @ApiProperty({ example: 29 })
   id!: number;
@@ -61,6 +75,31 @@ export class MedicineResponseDto {
 
   @ApiProperty({ example: true })
   isActive!: boolean;
+
+  @ApiProperty({
+    type: MedicineSourceRefDto,
+    nullable: true,
+    required: false,
+  })
+  source?: MedicineSourceRefDto;
+
+  @ApiProperty({ nullable: true, required: false })
+  sourceUrl?: string;
+
+  @ApiProperty({ nullable: true, required: false })
+  sourceRecordId?: string;
+
+  @ApiProperty({ example: false })
+  verified!: boolean;
+
+  @ApiProperty({ nullable: true, required: false })
+  verifiedAt?: string;
+
+  @ApiProperty({ nullable: true, required: false })
+  verifiedBy?: string;
+
+  @ApiProperty({ nullable: true, required: false })
+  lastSyncedAt?: string;
 }
 
 export class MedicineListResponseDto {

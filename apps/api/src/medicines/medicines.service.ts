@@ -9,6 +9,7 @@ const MEDICINE_INCLUDE = {
   generic: true,
   manufacturer: true,
   category: true,
+  source: true,
 } satisfies Prisma.MedicineInclude;
 
 type MedicineWithRelations = Prisma.MedicineGetPayload<{
@@ -41,6 +42,9 @@ export class MedicinesService {
       where.manufacturerId = dto.manufacturerId;
     if (dto.categoryId !== undefined) where.categoryId = dto.categoryId;
     if (dto.dosageForm !== undefined) where.dosageForm = dto.dosageForm;
+    if (dto.verified !== undefined) where.verified = dto.verified;
+    if (dto.sourceId !== undefined) where.sourceId = dto.sourceId;
+    if (dto.source !== undefined) where.source = { code: dto.source };
 
     const [medicines, total] = await this.prisma.$transaction([
       this.prisma.medicine.findMany({
@@ -94,5 +98,19 @@ function toMedicineResponse(medicine: MedicineWithRelations): MedicineResponseDt
     description: medicine.description,
     pricePkr: medicine.pricePkr?.toString() ?? null,
     isActive: medicine.isActive,
+    source: medicine.source
+      ? {
+          id: medicine.source.id,
+          code: medicine.source.code,
+          name: medicine.source.name,
+          homepageUrl: medicine.source.homepageUrl,
+        }
+      : undefined,
+    sourceUrl: medicine.sourceUrl ?? undefined,
+    sourceRecordId: medicine.sourceRecordId ?? undefined,
+    verified: medicine.verified,
+    verifiedAt: medicine.verifiedAt?.toISOString(),
+    verifiedBy: medicine.verifiedBy ?? undefined,
+    lastSyncedAt: medicine.lastSyncedAt?.toISOString(),
   };
 }

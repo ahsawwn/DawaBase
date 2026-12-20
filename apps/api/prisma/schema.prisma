@@ -79,6 +79,21 @@ model Medicine {
   description    String?
   pricePkr       Decimal?     @db.Decimal(10, 2)
   isActive       Boolean      @default(true)
+
+  // --- Phase 3: provenance ---
+  sourceId       Int?
+  source         DataSource?  @relation(fields: [sourceId], references: [id])
+  sourceUrl      String?
+  sourceRecordId String?
+
+  // --- Phase 3: verification ---
+  verified       Boolean      @default(false)
+  verifiedAt     DateTime?
+  verifiedBy     String?
+
+  // --- Phase 3: sync tracking ---
+  lastSyncedAt   DateTime?
+
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -87,4 +102,52 @@ model Medicine {
   @@index([genericId])
   @@index([manufacturerId])
   @@index([categoryId])
+  @@index([sourceId])
+  @@index([verified])
+}
+
+/// A source we trust for medicine data.
+/// Each Medicine row can point to its origin via sourceId.
+model DataSource {
+  id          Int           @id @default(autoincrement())
+  code        String        @unique
+  name        String
+  description String?
+  homepageUrl String?
+  licenseType String?
+  isTrusted   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  medicines   Medicine[]
+  batches     ImportBatch[]
+
+  @@index([isTrusted])
+}
+
+enum ImportBatchStatus {
+  PENDING
+  SUCCEEDED
+  PARTIAL
+  FAILED
+}
+
+/// Audit log of every import run.
+/// Every time `pnpm import` runs, one row is created here.
+model ImportBatch {
+  id              Int               @id @default(autoincrement())
+  sourceId        Int?
+  source          DataSource?       @relation(fields: [sourceId], references: [id])
+  filename        String
+  status          ImportBatchStatus @default(PENDING)
+  startedAt       DateTime          @default(now())
+  completedAt     DateTime?
+  recordsRead     Int               @default(0)
+  recordsCreated  Int               @default(0)
+  recordsUpdated  Int               @default(0)
+  recordsSkipped  Int               @default(0)
+  recordsVerified Int               @default(0)
+  errorLog        Json?
+
+  @@index([status])
+  @@index([startedAt])
 }

@@ -34,6 +34,9 @@ export class MedicinesController {
   @ApiQuery({ name: 'manufacturerId', required: false, type: Number, description: 'Filter by manufacturer id' })
   @ApiQuery({ name: 'categoryId', required: false, type: Number, description: 'Filter by category id' })
   @ApiQuery({ name: 'dosageForm', required: false, description: 'Filter by dosage form' })
+  @ApiQuery({ name: 'verified', required: false, type: Boolean, description: 'Filter by verification state' })
+  @ApiQuery({ name: 'sourceId', required: false, type: Number, description: 'Filter by DataSource id' })
+  @ApiQuery({ name: 'source', required: false, description: 'Filter by DataSource code' })
   @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Page size (1-100, default 20)' })
   @ApiQuery({ name: 'offset', required: false, type: Number, description: 'Page offset (default 0)' })
   @ApiQuery({
