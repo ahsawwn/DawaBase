@@ -26,7 +26,8 @@ async function main(): Promise<void> {
     const result = await importService.importFile(filePath);
     console.log(
       `Imported ${result.recordsCreated} created, ${result.recordsUpdated} updated, ` +
-        `${result.recordsSkipped + result.recordsVerified} skipped, ${result.errors.length} errors (source: ${filePath})`,
+        `${result.recordsSkipped} skipped, ${result.recordsVerified} skipped_verified, ` +
+        `${result.errors.length} errors (source: ${filePath})`,
     );
     console.log(`Batch #${result.batchId} — status: ${result.status}`);
     if (result.errors.length > 0) {

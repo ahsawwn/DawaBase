@@ -217,22 +217,24 @@ export class ImportService {
       return 'CREATE';
     }
 
+    if (existing.verified) {
+      return 'SKIP_VERIFIED';
+    }
+
     const changed =
       existing.genericId !== generic.id ||
       existing.categoryId !== categoryId ||
       existing.packSize !== packSize ||
       existing.description !== description ||
-      (existing.pricePkr === null ? pricePkr !== null : existing.pricePkr.toString() !== pricePkr) ||
+      (existing.pricePkr === null
+        ? pricePkr !== null
+        : pricePkr === null || Number(existing.pricePkr) !== Number(pricePkr)) ||
       (existing.sourceId ?? null) !== (sourceId ?? null) ||
       (existing.sourceUrl ?? null) !== (sourceUrl ?? null) ||
       (existing.sourceRecordId ?? null) !== sourceRecordId;
 
     if (!changed) {
       return 'SKIP';
-    }
-
-    if (existing.verified) {
-      return 'SKIP_VERIFIED';
     }
 
     await this.prisma.medicine.update({
