@@ -37,7 +37,11 @@ pnpm dev:mobile
 - `GET /v1/generics` · `GET /v1/generics/:id` — generics list/detail (detail includes `medicines[]`)
 - `GET /v1/categories` · `GET /v1/categories/:id` — categories list/detail (detail includes `medicines[]`)
 - `GET /v1/manufacturers` · `GET /v1/manufacturers/:id` — manufacturers list/detail (detail includes `medicines[]`)
+- `GET /v1/medicines?verified=true` — only human-verified medicines
+- `GET /v1/medicines?source=manufacturer-gsk-pk` — only medicines from one DataSource
 - `GET /v1/search?q=&limit=` — unified search across medicines, generics, manufacturers
+- `GET /v1/sources` — list DataSources with `medicineCount`
+- `GET /v1/sources/:code` — DataSource detail with its medicines
 - `GET /docs` — Swagger UI
 
 Example search:
@@ -117,6 +121,30 @@ pnpm db:up
 pnpm --filter api exec prisma migrate dev
 pnpm --filter api exec prisma db seed
 ```
+
+The 29 seed medicines have NO source and are unverified. Use the import
+pipeline for real data.
+
+## Data provenance
+
+Every medicine can carry a traceable origin (`DataSource`) and a human
+verification flag — imports never overwrite a verified record. See
+[ADR-0005](docs/decisions/0005-data-provenance.md) for the model and
+[docs/importing.md](docs/importing.md) for the CSV format.
+
+### Importing data
+
+```bash
+pnpm db:up
+pnpm --filter api exec prisma migrate deploy
+pnpm --filter api exec prisma db seed
+pnpm --filter api run import prisma/import/demo.csv
+pnpm --filter api run verify 1 --by=ahsan
+```
+
+(`pnpm --filter api <script>` resolves to pnpm's own `import` subcommand,
+so these need the explicit `run`; the CSV path is relative to `apps/api`,
+since `--filter` changes the working directory there.)
 
 ## Tech stack
 
