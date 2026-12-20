@@ -2,7 +2,7 @@
   "name": "dawabase",
   "private": true,
   "version": "0.0.0",
-  "packageManager": "pnpm@10",
+  "packageManager": "pnpm@12.21.0",
   "scripts": {
     "dev:api": "pnpm --filter api start:dev",
     "dev:mobile": "cd apps/mobile && flutter run",
@@ -11,6 +11,7 @@
     "db:logs": "docker compose logs -f db",
     "db:reset": "docker compose down -v && docker compose up -d db",
     "adminer:up": "docker compose up -d adminer",
-    "prisma:studio": "pnpm --filter api exec prisma studio"
+    "prisma:studio": "pnpm --filter api exec prisma studio",
+    "docker:api": "docker compose --profile api up --build"
   }
 }

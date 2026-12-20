@@ -1,5 +1,7 @@
 # DawaBase
 
+[![CI](https://github.com/ahsawwn/dawabase/actions/workflows/ci.yml/badge.svg)](https://github.com/ahsawwn/dawabase/actions/workflows/ci.yml)
+
 The open, free medicine database for Pakistan.
 
 ## What is DawaBase?
@@ -102,6 +104,12 @@ pnpm --filter api test:e2e
 Open [docs/api.http](docs/api.http) in VSCode with the REST Client
 extension to run every endpoint with one click.
 
+## Deploy
+
+See [docs/deploy.md](docs/deploy.md) for deploying to Render, Zeabur, or
+self-hosting with Docker. Free-tier deployments sleep on idle — the first
+request after a sleep may take ~30s to respond while the service wakes up.
+
 ## Seeding
 
 ```bash
@@ -132,6 +140,12 @@ docs/
 infra/
   docker/         compose files (later)
 ```
+
+## Phases
+
+- Phase 0 — repo scaffold, mobile scaffold, domain ADRs ✓
+- Phase 1 — domain models, read-only resource endpoints, seed data ✓
+- Phase 2 — production Dockerfile, CI, Render deploy config, Swagger cleanup ✓
 
 ## Contributing
 

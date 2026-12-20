@@ -1,9 +1,6 @@
 -- CreateEnum
 CREATE TYPE "DosageForm" AS ENUM ('TABLET', 'CAPSULE', 'SYRUP', 'SUSPENSION', 'INJECTION', 'INFUSION', 'DROPS', 'CREAM', 'OINTMENT', 'GEL', 'INHALER', 'SACHET', 'POWDER', 'PATCH', 'SUPPOSITORY', 'OTHER');
 
--- DropTable
-DROP TABLE "SeedLog";
-
 -- CreateTable
 CREATE TABLE "AppMeta" (
     "key" TEXT NOT NULL,

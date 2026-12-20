@@ -10,6 +10,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiProduces,
   ApiQuery,
   ApiResponse,
   ApiTags,
@@ -20,6 +21,7 @@ import { MedicinesService } from './medicines.service';
 import { ListMedicinesDto, MEDICINE_SORT_FIELDS } from './dto/list-medicines.dto';
 
 @ApiTags('medicines')
+@ApiProduces('application/json')
 @Controller('medicines')
 export class MedicinesController {
   constructor(private readonly svc: MedicinesService) {}
