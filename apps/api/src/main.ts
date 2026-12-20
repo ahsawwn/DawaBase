@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import compression from 'compression';
 import { AppModule } from './app.module';
+import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -11,6 +12,8 @@ async function bootstrap() {
   app.use(helmet());
   app.use(compression());
   app.enableCors();
+
+  app.useGlobalFilters(new GlobalExceptionFilter());
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -24,8 +27,22 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('DawaBase API')
-    .setDescription('The open, free medicine database for Pakistan.')
-    .setVersion('0.0.1')
+    .setDescription(
+      'The open, free medicine database for Pakistan.\n\n' +
+        'Public REST API — no authentication required.\n' +
+        'Rate limited to 100 requests/minute per IP.',
+    )
+    .setVersion('0.2.0')
+    .setContact('Ahsan', 'https://github.com/ahsan/dawabase', 'ahsawwn@gmail.com')
+    .setLicense('MIT', 'https://opensource.org/licenses/MIT')
+    .addServer('http://localhost:3000', 'local dev')
+    .addTag('meta', 'API metadata')
+    .addTag('health', 'Health and readiness')
+    .addTag('medicines', 'Search and read medicines')
+    .addTag('generics', 'Generic drug names')
+    .addTag('categories', 'Drug categories')
+    .addTag('manufacturers', 'Drug manufacturers')
+    .addTag('search', 'Cross-resource search')
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document, { useGlobalPrefix: false });

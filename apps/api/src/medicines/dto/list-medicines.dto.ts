@@ -1,6 +1,22 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 import { DosageForm } from '@prisma/client';
+
+export const MEDICINE_SORT_FIELDS = [
+  'name',
+  'pricePkr',
+  'createdAt',
+  'updatedAt',
+] as const;
+export type MedicineSortField = (typeof MEDICINE_SORT_FIELDS)[number];
 
 export class ListMedicinesDto {
   @IsOptional()
@@ -38,4 +54,12 @@ export class ListMedicinesDto {
   @IsInt()
   @Min(0)
   offset: number = 0;
+
+  @IsOptional()
+  @IsIn(MEDICINE_SORT_FIELDS)
+  sort: MedicineSortField = 'name';
+
+  @IsOptional()
+  @IsIn(['asc', 'desc'])
+  order: 'asc' | 'desc' = 'asc';
 }

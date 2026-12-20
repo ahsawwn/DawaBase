@@ -35,6 +35,7 @@ pnpm dev:mobile
 - `GET /v1/generics` · `GET /v1/generics/:id` — generics list/detail (detail includes `medicines[]`)
 - `GET /v1/categories` · `GET /v1/categories/:id` — categories list/detail (detail includes `medicines[]`)
 - `GET /v1/manufacturers` · `GET /v1/manufacturers/:id` — manufacturers list/detail (detail includes `medicines[]`)
+- `GET /v1/search?q=&limit=` — unified search across medicines, generics, manufacturers
 - `GET /docs` — Swagger UI
 
 Example search:
@@ -42,6 +43,64 @@ Example search:
 ```bash
 curl http://localhost:3000/v1/medicines?q=panadol
 ```
+
+## Sorting and Pagination
+
+All list endpoints return a paginated envelope:
+
+```json
+{ "items": [], "total": 0, "limit": 20, "offset": 0, "hasMore": false }
+```
+
+`/v1/medicines` supports:
+
+- `limit` — page size, 1-100, default 20
+- `offset` — page offset, default 0
+- `sort` — one of `name`, `pricePkr`, `createdAt`, `updatedAt` (default `name`)
+- `order` — `asc` or `desc` (default `asc`)
+
+`/v1/generics`, `/v1/categories`, `/v1/manufacturers` return all rows in one
+page (`limit` = `total`, `offset` = `0`, `hasMore` = `false`).
+
+## Error Responses
+
+Errors use a uniform envelope with a correlation id:
+
+```json
+{
+  "error": { "code": "BAD_REQUEST", "message": "Validation failed", "details": ["sort must be one of the following values: name, pricePkr, createdAt, updatedAt"], "status": 400 },
+  "requestId": "31f21d98-e995-421e-b158-07dfd47c8caf"
+}
+```
+
+```json
+{
+  "error": { "code": "NOT_FOUND", "message": "Medicine with id 999999 not found", "status": 404 },
+  "requestId": "28e9d42f-766e-470a-b267-73766fa91f1c"
+}
+```
+
+`requestId` echoes the `X-Request-Id` request header, or a generated UUID
+when none is sent — every response carries it back in the `x-request-id`
+header too.
+
+## Rate Limits
+
+Rate limit: 100 requests / minute per IP. Health endpoint is exempt. On
+exceeding, API responds 429 with `Retry-After` header. Override with
+`RATE_LIMIT` env var for non-production.
+
+## Testing
+
+```bash
+pnpm --filter api exec prisma db seed   # prerequisite: dev DB must be seeded
+pnpm --filter api test:e2e
+```
+
+## Try it out
+
+Open [docs/api.http](docs/api.http) in VSCode with the REST Client
+extension to run every endpoint with one click.
 
 ## Seeding
 
