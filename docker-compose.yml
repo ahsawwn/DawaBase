@@ -25,5 +25,21 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: dawabase-api
+    profiles: ["api"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: "postgresql://dawabase:dawabase@db:5432/dawabase?schema=public"
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   dawabase_pgdata:
