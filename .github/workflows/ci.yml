@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  api:
+    name: API — typecheck, lint, build, test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dawabase
+          POSTGRES_PASSWORD: dawabase
+          POSTGRES_DB: dawabase_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter api exec prisma generate
+        env:
+          DATABASE_URL: postgresql://dawabase:dawabase@localhost:5432/dawabase_test
+
+      - name: Apply migrations
+        run: pnpm --filter api exec prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://dawabase:dawabase@localhost:5432/dawabase_test
+
+      - name: Typecheck
+        run: pnpm --filter api exec tsc --noEmit -p tsconfig.json
+
+      - name: Build
+        run: pnpm --filter api build
+        env:
+          DATABASE_URL: postgresql://dawabase:dawabase@localhost:5432/dawabase_test
