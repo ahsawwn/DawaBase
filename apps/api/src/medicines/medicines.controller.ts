@@ -27,7 +27,13 @@ export class MedicinesController {
   @Get()
   @UseInterceptors(HttpCacheInterceptor)
   @ApiOperation({ summary: 'List medicines' })
-  @ApiOkResponse({ description: 'Paginated list of medicines' })
+  @ApiQuery({ name: 'q', required: false, description: 'Free-text search across name, generic and manufacturer' })
+  @ApiQuery({ name: 'genericId', required: false, type: Number, description: 'Filter by generic id' })
+  @ApiQuery({ name: 'manufacturerId', required: false, type: Number, description: 'Filter by manufacturer id' })
+  @ApiQuery({ name: 'categoryId', required: false, type: Number, description: 'Filter by category id' })
+  @ApiQuery({ name: 'dosageForm', required: false, description: 'Filter by dosage form' })
+  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Page size (1-100, default 20)' })
+  @ApiQuery({ name: 'offset', required: false, type: Number, description: 'Page offset (default 0)' })
   @ApiQuery({
     name: 'sort',
     required: false,
@@ -39,6 +45,32 @@ export class MedicinesController {
     required: false,
     enum: ['asc', 'desc'],
     description: 'Sort order (default: asc)',
+  })
+  @ApiOkResponse({
+    description: 'Paginated list of medicines',
+    schema: {
+      example: {
+        items: [
+          {
+            id: 1,
+            name: 'Panadol',
+            generic: { id: 1, name: 'Paracetamol' },
+            manufacturer: { id: 1, name: 'GSK Pakistan', country: 'Pakistan' },
+            category: { id: 1, name: 'Analgesic' },
+            dosageForm: 'TABLET',
+            strength: '500 mg',
+            packSize: '10 tablets',
+            description: null,
+            pricePkr: '45',
+            isActive: true,
+          },
+        ],
+        total: 29,
+        limit: 20,
+        offset: 0,
+        hasMore: true,
+      },
+    },
   })
   @ApiResponse({ status: 400, description: 'Validation error', type: ErrorResponseDto })
   list(@Query() dto: ListMedicinesDto) {
