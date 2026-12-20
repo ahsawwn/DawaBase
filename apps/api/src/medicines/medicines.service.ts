@@ -9,6 +9,7 @@ const MEDICINE_INCLUDE = {
   generic: true,
   manufacturer: true,
   category: true,
+  source: true,
 } satisfies Prisma.MedicineInclude;
 
 type MedicineWithRelations = Prisma.MedicineGetPayload<{
@@ -97,6 +98,19 @@ function toMedicineResponse(medicine: MedicineWithRelations): MedicineResponseDt
     description: medicine.description,
     pricePkr: medicine.pricePkr?.toString() ?? null,
     isActive: medicine.isActive,
+    source: medicine.source
+      ? {
+          id: medicine.source.id,
+          code: medicine.source.code,
+          name: medicine.source.name,
+          homepageUrl: medicine.source.homepageUrl,
+        }
+      : undefined,
+    sourceUrl: medicine.sourceUrl ?? undefined,
+    sourceRecordId: medicine.sourceRecordId ?? undefined,
     verified: medicine.verified,
+    verifiedAt: medicine.verifiedAt?.toISOString(),
+    verifiedBy: medicine.verifiedBy ?? undefined,
+    lastSyncedAt: medicine.lastSyncedAt?.toISOString(),
   };
 }
