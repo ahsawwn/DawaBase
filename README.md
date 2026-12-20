@@ -1,5 +1,7 @@
 # DawaBase
 
+[![CI](https://github.com/ahsawwn/dawabase/actions/workflows/ci.yml/badge.svg)](https://github.com/ahsawwn/dawabase/actions/workflows/ci.yml)
+
 The open, free medicine database for Pakistan.
 
 ## What is DawaBase?
@@ -43,6 +45,12 @@ Example search:
 curl http://localhost:3000/v1/medicines?q=panadol
 ```
 
+## Deploy
+
+See [docs/deploy.md](docs/deploy.md) for deploying to Render, Zeabur, or
+self-hosting with Docker. Free-tier deployments sleep on idle — the first
+request after a sleep may take ~30s to respond while the service wakes up.
+
 ## Seeding
 
 ```bash
@@ -73,6 +81,12 @@ docs/
 infra/
   docker/         compose files (later)
 ```
+
+## Phases
+
+- Phase 0 — repo scaffold, mobile scaffold, domain ADRs ✓
+- Phase 1 — domain models, read-only resource endpoints, seed data ✓
+- Phase 2 — production Dockerfile, CI, Render deploy config, Swagger cleanup ✓
 
 ## Contributing
 
