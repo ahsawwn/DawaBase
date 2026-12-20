@@ -43,6 +43,12 @@ Example search:
 curl http://localhost:3000/v1/medicines?q=panadol
 ```
 
+## Rate Limits
+
+Rate limit: 100 requests / minute per IP. Health endpoint is exempt. On
+exceeding, API responds 429 with `Retry-After` header. Override with
+`RATE_LIMIT` env var for non-production.
+
 ## Seeding
 
 ```bash
