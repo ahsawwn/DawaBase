@@ -1,4 +1,11 @@
-import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Query,
+  UseInterceptors,
+} from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiOperation,
@@ -6,6 +13,7 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import { HttpCacheInterceptor } from '../common/interceptors/http-cache.interceptor';
 import { MedicinesService } from './medicines.service';
 import { ListMedicinesDto, MEDICINE_SORT_FIELDS } from './dto/list-medicines.dto';
 
@@ -15,6 +23,7 @@ export class MedicinesController {
   constructor(private readonly svc: MedicinesService) {}
 
   @Get()
+  @UseInterceptors(HttpCacheInterceptor)
   @ApiOperation({ summary: 'List medicines' })
   @ApiOkResponse({ description: 'Paginated list of medicines' })
   @ApiQuery({
@@ -34,6 +43,7 @@ export class MedicinesController {
   }
 
   @Get(':id')
+  @UseInterceptors(HttpCacheInterceptor)
   @ApiOperation({ summary: 'Get a medicine by id' })
   @ApiParam({ name: 'id', type: Number })
   get(@Param('id', ParseIntPipe) id: number) {
