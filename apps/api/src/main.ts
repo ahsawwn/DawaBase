@@ -26,6 +26,8 @@ async function bootstrap() {
     .setTitle('DawaBase API')
     .setDescription('The open, free medicine database for Pakistan.')
     .setVersion('0.0.1')
+    .addServer('http://localhost:3000', 'Local dev')
+    .addServer('https://dawabase-api.onrender.com', 'Production (Render)')
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document, { useGlobalPrefix: false });
