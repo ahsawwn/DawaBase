@@ -16,7 +16,7 @@ The source needs both of these before you collect anything:
 
 | Source | Can we import? | Guide |
 |--------|----------------|-------|
-| `manufacturer-highnoon` | Basic facts only | [manufacturer-highnoon.md](sources/manufacturer-highnoon.md) |
+| `manufacturer-highnoon` | Not yet; waiting for permission | [manufacturer-highnoon.md](sources/manufacturer-highnoon.md) |
 | `drap` | Not without consent | [drap.md](sources/drap.md) |
 | `manufacturer-gsk-pk` | Not without consent | [manufacturer-gsk-pk.md](sources/manufacturer-gsk-pk.md) |
 
