@@ -57,3 +57,18 @@ jobs:
 
       - name: Build
         run: pnpm --filter api build
+
+  mobile:
+    name: Mobile — analyze, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Pinned to the SDK the app is verified against (see ADR-0002).
+          flutter-version: 3.50.3
+          cache: true
+      - run: cd apps/mobile && flutter pub get
+      - run: cd apps/mobile && flutter analyze
+      - run: cd apps/mobile && flutter test
