@@ -1,6 +1,8 @@
-name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,sourceCode,sourceRecordId,sourceUrl
-Panadol,Paracetamol,GSK Pakistan,Analgesic,TABLET,500 mg,10 tablets,45.00,manufacturer-gsk-pk,,
-Augmentin,Amoxicillin + Clavulanic Acid,GSK Pakistan,Antibiotic,TABLET,625 mg,6 tablets,480.00,manufacturer-gsk-pk,,
-Brufen,Ibuprofen,Abbott Laboratories,Analgesic,TABLET,400 mg,10 tablets,90.00,manufacturer-abbott-pk,,
-Zithromax,Azithromycin,Pfizer Pakistan,Antibiotic,TABLET,500 mg,3 tablets,520.00,manufacturer-pfizer-pk,,
-Flagyl,Metronidazole,Sanofi Pakistan,Antibiotic,TABLET,400 mg,10 tablets,85.00,manufacturer-sanofi-pk,,
+# Sample data for trying out the importer. Not taken from any source:
+# prices are approximate, so sourceCode is left out on purpose.
+name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr
+Panadol,Paracetamol,GSK Pakistan,Analgesic,TABLET,500 mg,10 tablets,45.00
+Augmentin,Amoxicillin + Clavulanic Acid,GSK Pakistan,Antibiotic,TABLET,625 mg,6 tablets,480.00
+Brufen,Ibuprofen,Abbott Laboratories,Analgesic,TABLET,400 mg,10 tablets,90.00
+Zithromax,Azithromycin,Pfizer Pakistan,Antibiotic,TABLET,500 mg,3 tablets,520.00
+Flagyl,Metronidazole,Sanofi Pakistan,Antibiotic,TABLET,400 mg,10 tablets,85.00

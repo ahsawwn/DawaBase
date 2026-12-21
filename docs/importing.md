@@ -102,12 +102,16 @@ record is verified, in which case it is kept.
 
 ## Example CSV
 
+The products, source and links below are made up. Use a `sourceCode` only
+for data that really came from that source
+(see [ADR-0006](decisions/0006-data-sourcing-policy.md)).
+
 ```csv
+# Source: https://example.com/products (accessed 2026-12-22)
 name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,sourceCode,sourceRecordId,sourceUrl
-Panadol,Paracetamol,GSK Pakistan,Analgesic,TABLET,500 mg,10 tablets,45.00,manufacturer-gsk-pk,,https://www.gsk.com/en-gb/products/panadol/
-Augmentin,Amoxicillin + Clavulanic Acid,GSK Pakistan,Antibiotic,TABLET,625 mg,6 tablets,480.00,manufacturer-gsk-pk,,https://www.gsk.com/en-gb/products/augmentin/
-Brufen,Ibuprofen,Abbott Pakistan,Analgesic,TABLET,400 mg,10 tablets,90.00,manufacturer-abbott-pk,,
+Examplol,Paracetamol,Example Pharma,Analgesic,TABLET,500 mg,10 tablets,45.00,example-source,EX-001,https://example.com/products/examplol
+Examplicin,Amoxicillin,Example Pharma,Antibiotic,CAPSULE,250 mg,,,example-source,EX-002,https://example.com/products/examplicin
 ```
 
-Prices above are approximate as of 2026 and must be spot-checked against
-the source before verification.
+For a file you can import as is, see `apps/api/prisma/import/demo.csv`. It
+holds sample data with no source.
