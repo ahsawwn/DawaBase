@@ -230,12 +230,8 @@ async function main() {
           dosageForm: med.dosageForm,
         },
       },
-      update: {
-        genericId,
-        categoryId,
-        packSize: med.packSize,
-        pricePkr: med.pricePkr,
-      },
+      // Demo values must never replace imported or verified data on a re-seed.
+      update: {},
       create: {
         name: med.name,
         genericId,
