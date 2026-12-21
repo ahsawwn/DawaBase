@@ -41,3 +41,13 @@ Prices aren't shown, so leave `pricePkr` blank. Use the brand's page as
 
 **TODO:** only the Loprin page has been checked. Confirm that other brand
 pages use the same layout.
+
+## Imports
+
+| Batch | File | Rows | Verified |
+|-------|------|------|----------|
+| 1, 2026-12-22 | `apps/api/prisma/import/real-highnoon-001.csv` | 20 created | Axesom 20 mg, Nebix 5 mg |
+
+Batch 1 was imported into a local development database only. Import it on
+each other database with the same file, then verify rows there: batch and
+medicine IDs differ between databases.
