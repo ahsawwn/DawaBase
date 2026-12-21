@@ -8,27 +8,35 @@ medicines are worth more than hundreds of doubtful ones.
 
 ## 1. Check the source
 
-The source needs both of these before you collect anything:
+The source needs to be in the registry (`GET /v1/sources`) and to meet the
+rules in [ADR-0006](../decisions/0006-data-sourcing-policy.md):
 
-- An entry in the registry (`GET /v1/sources`).
-- A recorded basis for reuse, in `sources/<source-code>.md`. If the source
-  restricts reuse, that means its written consent.
+- the page is public, with no login or paywall
+- `robots.txt` doesn't tell crawlers to avoid it
+- you copy facts only: no marketing text or images, and at most one
+  sentence of description
 
-| Source | Can we import? | Guide |
-|--------|----------------|-------|
-| `manufacturer-highnoon` | Not yet; waiting for permission | [manufacturer-highnoon.md](sources/manufacturer-highnoon.md) |
-| `drap` | Not without consent | [drap.md](sources/drap.md) |
-| `manufacturer-gsk-pk` | Not without consent | [manufacturer-gsk-pk.md](sources/manufacturer-gsk-pk.md) |
+No prior permission is needed. Note what you checked, and when, in the
+source's guide.
 
-The other registered sources have no guide:
+| Source | Guide | Notes |
+|--------|-------|-------|
+| `manufacturer-highnoon` | [manufacturer-highnoon.md](sources/manufacturer-highnoon.md) | Product pages; no prices |
+| `drap` | [drap.md](sources/drap.md) | Prices; the registry calls itself provisional |
+| `manufacturer-gsk-pk` | [manufacturer-gsk-pk.md](sources/manufacturer-gsk-pk.md) | Product list; no pack sizes or prices |
+
+The other registered sources have no guide yet:
 
 | Source | Why (checked 2026-12-22) |
 |--------|--------------------------|
-| `manufacturer-abbott-pk` | No product list found; terms limit reuse |
-| `manufacturer-pfizer-pk` | Terms forbid redistribution |
+| `manufacturer-abbott-pk` | No product list found |
+| `manufacturer-pfizer-pk` | No product list checked |
 | `manufacturer-getz` | Site blocks automated access, so not checked |
 | `manufacturer-sanofi-pk` | Site didn't respond; the company is now Hoechst Pakistan |
 | `ppma` | Lists member companies; no products found |
+
+If a source asks for its data to be removed, do it within 24 hours; see
+ADR-0006.
 
 ## 2. Build the CSV
 

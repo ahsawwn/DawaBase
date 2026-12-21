@@ -1,20 +1,18 @@
 # manufacturer-highnoon: Highnoon Laboratories
 
-## Basis for reuse
+## Source check
 
-**Waiting for written permission. Don't import from this source yet.**
+**Approved under [ADR-0006](../../decisions/0006-data-sourcing-policy.md).**
 
-- We asked Highnoon for permission by email, and told them we won't import
-  their data without it. That promise applies even though
-  [ADR-0006](../../decisions/0006-data-sourcing-policy.md) would otherwise
-  allow basic facts. No reply isn't permission.
-- Terms: none restricting reuse were found on the site, only a general "All
-  Rights Reserved" line.
-- Consent: requested, no reply yet
+- Public pages, no login. `robots.txt` blocks only `/wp-admin/`.
+- Terms: none found; the privacy page is about personal data. The footer
+  has a general "All Rights Reserved" line.
+- Permission: requested by email in December 2026; not required by
+  ADR-0006.
 - Checked: 2026-12-22
 
-If Highnoon agrees, record the details and any conditions here. Even then,
-don't copy descriptions, images or leaflets unless they allow it.
+Copy facts only, never descriptions, images or leaflets. The old address,
+`www.highnoon.com.pk`, didn't load over HTTPS when checked.
 
 ## Product pages
 

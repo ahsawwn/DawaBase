@@ -134,7 +134,9 @@ Every medicine can carry a traceable origin (`DataSource`) and a human
 verification flag — imports never overwrite a verified record. See
 [ADR-0005](docs/decisions/0005-data-provenance.md) for the model.
 
-Data comes only from trusted sources, and is removed if a publisher asks.
+Data comes only from public manufacturer, government and industry pages,
+with a link to the source on every imported medicine. If a source asks us to
+remove its data, we do so within 24 hours.
 New imports are served straight away with `verified: false` until a curator
 checks them:
 

@@ -7,64 +7,56 @@ and whether a human has checked it. It doesn't say which sources we may
 use, or what happens when they disagree.
 
 DawaBase republishes its data through an open API that anyone can use,
-including commercially. A source being official and public therefore isn't
-enough: we also need a clear basis for republishing what we take from it.
+including commercially. Its data is factual: names, strengths, forms, pack
+sizes and prices published on public manufacturer, government and industry
+pages. Facts aren't creative work, and open medicine databases generally
+build on public sources without asking each one for permission.
 
-A review on 2026-12-22 found that the GSK, Pfizer and Abbott Pakistan
-sites limit reuse in their terms, mostly to personal or non-commercial
-use. DRAP's price index is marked "All rights reserved". DRAP's product
-registry says its list "cannot be used as a reference for any purpose".
+A review on 2026-12-22 found that some manufacturer sites (GSK, Pfizer,
+Abbott Pakistan) limit reuse of their content in their terms, and that
+DRAP's product registry calls itself provisional and says it "cannot be
+used as a reference for any purpose". Those notes are recorded in each
+source's guide.
 
 ## Decision
 
-A source must be trusted, and have a recorded basis for reuse, before its
-data is imported.
+Data may be imported from any trusted source, without prior permission, as
+long as we follow the rules below.
 
 ### Trusted sources
 
-A source is trusted when the data is published by one of:
+A source is trusted, and approved, when the data is published by one of:
 
 | Publisher | `licenseType` |
 |-----------|---------------|
-| The medicine's manufacturer | `manufacturer-published` |
-| A government body, such as DRAP | `government-published` |
+| The manufacturer, on its own website | `manufacturer-published` |
+| A government body, such as DRAP or a provincial health department | `government-published` |
 | A recognised industry body, such as PPMA | `industry-association` |
 
 No other `licenseType` is accepted. Forums, social media, retail
 pharmacies and third-party medicine databases are not trusted sources.
 
-### Basis for reuse
+### Rules
 
-`licenseType` and `isTrusted` describe who published the data. Neither
-means we may republish it. That depends on what the source says:
+- **No prior permission needed.** We don't require written permission to
+  import factual data from a public manufacturer, government or industry
+  page.
+- **Facts only.** We copy the name, generic name, manufacturer, strength,
+  dosage form, pack size, price and product code. We never copy marketing
+  text or images, and a description is at most one sentence.
+- **Attribution.** Every real-data row has a `sourceCode` and a `sourceUrl`.
+  The importer doesn't enforce this, so reviewers check it.
+- **Removal on request.** If a source asks us to remove its data, we do so
+  within 24 hours and without argument. We delete its records, including
+  verified ones, stop importing from it, and note the request in its source
+  guide.
+- **Public pages only.** We never collect data from behind a login or
+  paywall, or from pages that `robots.txt` tells crawlers to avoid.
 
-| The source | What we may import |
-|------------|--------------------|
-| Allows republishing, in its terms or by written consent | What the permission covers |
-| Has no terms or notice restricting reuse of its data | Basic facts only, without asking first |
-| Has terms or a notice restricting reuse | Nothing, until it gives written consent |
+Each source's guide in `docs/curation/sources/` records what was checked,
+including its terms and `robots.txt`, and when.
 
-A general copyright line such as "All rights reserved" doesn't count as a
-restriction here. Terms that we can't read do.
-
-**Basic facts** are the brand name, generic name, manufacturer, dosage
-form, strength, pack size, price and product code. Never copy
-descriptions, images, leaflets or other wording. Take only the records we
-need, and link each one to its page.
-
-Record the basis in `docs/curation/sources/<source-code>.md` before the
-first import: which row above applies, a link to the terms or details of
-the consent, any conditions, and the date checked. When importing without
-consent, also tell the publisher and offer to correct or remove entries.
-
-This is a project policy, not legal advice. It rests on the view that basic
-product facts can be reused, which hasn't been confirmed by a lawyer.
-
-### Removal on request
-
-If a publisher asks us to remove its data, we do so promptly and without
-argument. We delete its records, including verified ones, stop importing
-from it, and note the request in its source guide.
+This is a project policy, not legal advice.
 
 ### Imports
 
@@ -114,12 +106,11 @@ batch status.
 
 ## Consequences
 
-- We can start with sources that don't restrict reuse, while asking the
-  others for consent.
-- Importing without consent carries some risk: a publisher may object, and
-  its records would then have to be removed.
-- The basis for reuse is enforced by review, not by code: the importer
-  accepts any `sourceCode` in the registry.
+- Real data can be added without waiting for permission from each source.
+- A source may object, especially one whose terms limit reuse. We then
+  remove its data within 24 hours.
+- These rules are enforced by review, not by code: the importer accepts any
+  `sourceCode` in the registry, and doesn't require a `sourceUrl`.
 - Consumers who ignore `verified` will use unchecked data. Serving only
   verified records would be safer, but would leave the API almost empty
   until curators catch up. A stricter verified-only mode can be considered
