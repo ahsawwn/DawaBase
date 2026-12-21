@@ -12,6 +12,7 @@ import { CategoriesModule } from './categories/categories.module';
 import { ManufacturersModule } from './manufacturers/manufacturers.module';
 import { SearchModule } from './search/search.module';
 import { SourcesModule } from './sources/sources.module';
+import { StatsModule } from './stats/stats.module';
 import { ImportModule } from './import/import.module';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 
@@ -38,6 +39,7 @@ import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
     SearchModule,
     SourcesModule,
     ImportModule,
+    StatsModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

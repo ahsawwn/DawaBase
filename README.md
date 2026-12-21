@@ -42,6 +42,7 @@ pnpm dev:mobile
 - `GET /v1/search?q=&limit=` — unified search across medicines, generics, manufacturers
 - `GET /v1/sources` — list DataSources with `medicineCount`
 - `GET /v1/sources/:code` — DataSource detail with its medicines
+- `GET /v1/stats` — dataset counts by source, category and dosage form, plus the last import
 - `GET /docs` — Swagger UI
 
 Example search:

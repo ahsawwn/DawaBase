@@ -46,5 +46,8 @@ GET http://localhost:3000/v1/search?q=pan
 ### Unified search (too short → 400)
 GET http://localhost:3000/v1/search?q=p
 
+### Dataset stats
+GET http://localhost:3000/v1/stats
+
 ### OpenAPI JSON
 GET http://localhost:3000/docs-json

@@ -44,6 +44,7 @@ async function bootstrap() {
     .addTag('categories', 'Drug categories')
     .addTag('manufacturers', 'Drug manufacturers')
     .addTag('search', 'Cross-resource search')
+    .addTag('stats', 'Dataset counts')
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document, { useGlobalPrefix: false });
