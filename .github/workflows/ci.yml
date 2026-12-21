@@ -10,6 +10,8 @@ jobs:
   api:
     name: API — typecheck, lint, build, test
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://dawabase:dawabase@localhost:5432/dawabase_test
 
     services:
       postgres:
@@ -40,18 +42,18 @@ jobs:
 
       - name: Generate Prisma client
         run: pnpm --filter api exec prisma generate
-        env:
-          DATABASE_URL: postgresql://dawabase:dawabase@localhost:5432/dawabase_test
 
       - name: Apply migrations
         run: pnpm --filter api exec prisma migrate deploy
-        env:
-          DATABASE_URL: postgresql://dawabase:dawabase@localhost:5432/dawabase_test
 
       - name: Typecheck
         run: pnpm --filter api exec tsc --noEmit -p tsconfig.json
 
+      - name: Seed test database
+        run: pnpm --filter api exec prisma db seed
+
+      - name: E2E tests
+        run: pnpm --filter api test:e2e
+
       - name: Build
         run: pnpm --filter api build
-        env:
-          DATABASE_URL: postgresql://dawabase:dawabase@localhost:5432/dawabase_test
