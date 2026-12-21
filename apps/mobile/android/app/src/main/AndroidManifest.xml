@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Dev-only. Allows HTTP to 10.0.2.2/localhost. For production, use HTTPS and remove this. -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="dawabase"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
