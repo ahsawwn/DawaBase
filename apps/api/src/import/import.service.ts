@@ -10,15 +10,47 @@ export interface ImportRowError {
   error: string;
 }
 
-export interface ImportSummary {
-  batchId: number;
+export interface ImportRowWarning {
+  row: number;
+  name?: string;
+  warning: string;
+}
+
+export type ImportRowStatus = 'create' | 'update' | 'skip' | 'skip-verified' | 'error';
+
+export interface ImportRowResult {
+  row: number;
+  name?: string;
+  status: ImportRowStatus;
+  /** Field-level differences from the stored record, e.g. `pricePkr: 45 -> 50`. */
+  changes?: string[];
+  error?: string;
+}
+
+export interface ImportOptions {
+  /** Any row error aborts the run and rolls back every change. */
+  strict?: boolean;
+  /** Human label stored on ImportBatch. */
+  label?: string;
+}
+
+/** What an import would do. Produced without writing to the database. */
+export interface ImportPlan {
   status: ImportBatchStatus;
+  /** True when strict mode stopped at an error, so no row is changed. */
+  aborted: boolean;
   recordsRead: number;
   recordsCreated: number;
   recordsUpdated: number;
   recordsSkipped: number;
   recordsVerified: number;
   errors: ImportRowError[];
+  warnings: ImportRowWarning[];
+  rows: ImportRowResult[];
+}
+
+export interface ImportSummary extends ImportPlan {
+  batchId: number;
 }
 
 interface CsvRow {
@@ -36,97 +68,260 @@ interface CsvRow {
   sourceUrl?: string;
 }
 
+interface NumberedRow {
+  line: number;
+  row: CsvRow;
+}
+
+/** A medicine described by names rather than ids, so it can be compared
+ * and simulated before its generic, manufacturer or category exists. */
+interface MedicineState {
+  generic: string;
+  category: string | null;
+  packSize: string | null;
+  description: string | null;
+  pricePkr: string | null;
+  sourceCode: string | null;
+  sourceUrl: string | null;
+  sourceRecordId: string | null;
+}
+
+interface ParsedRow {
+  name: string;
+  manufacturer: string;
+  strength: string;
+  dosageForm: DosageForm;
+  sourceId: number | null;
+  state: MedicineState;
+}
+
+interface StoredMedicine {
+  /** Null when a dry run has only planned to create it. */
+  id: number | null;
+  verified: boolean;
+  state: MedicineState;
+}
+
+interface RowPlan {
+  parsed: ParsedRow;
+  status: Exclude<ImportRowStatus, 'error'>;
+  existing: StoredMedicine | null;
+  changes: string[];
+  warning?: string;
+}
+
+type Db = Prisma.TransactionClient;
+
 const DOSAGE_FORMS = new Set<string>(Object.values(DosageForm));
+
+const STATE_FIELDS: Array<keyof MedicineState> = [
+  'generic',
+  'category',
+  'packSize',
+  'description',
+  'pricePkr',
+  'sourceCode',
+  'sourceUrl',
+  'sourceRecordId',
+];
+
+const PROVENANCE_FIELDS = new Set<keyof MedicineState>([
+  'sourceCode',
+  'sourceUrl',
+  'sourceRecordId',
+]);
+
+const STRICT_TRANSACTION_TIMEOUT_MS = 10 * 60_000;
+
+class StrictAbort extends Error {}
+
+function samePrice(a: string | null, b: string | null): boolean {
+  if (a === null || b === null) return a === b;
+  return Number(a) === Number(b);
+}
+
+/** Collects row outcomes for one import or dry run. */
+class ImportRun {
+  private readonly rows: ImportRowResult[] = [];
+  private readonly errors: ImportRowError[] = [];
+  private readonly warnings: ImportRowWarning[] = [];
+  private readonly sourceIds = new Set<number | null>();
+  private aborted = false;
+
+  constructor(private readonly recordsRead: number) {}
+
+  record(row: number, plan: RowPlan): void {
+    const { name } = plan.parsed;
+    this.sourceIds.add(plan.parsed.sourceId);
+    this.rows.push({
+      row,
+      name,
+      status: plan.status,
+      ...(plan.changes.length > 0 ? { changes: plan.changes } : {}),
+    });
+    if (plan.warning) this.warnings.push({ row, name, warning: plan.warning });
+  }
+
+  fail(row: number, name: string | undefined, error: string): void {
+    this.errors.push({ row, name, error });
+    this.rows.push({ row, name, status: 'error', error });
+  }
+
+  abort(): void {
+    this.aborted = true;
+  }
+
+  /** The batch's source, when every valid row came from the same one. */
+  commonSourceId(): number | null {
+    return this.sourceIds.size === 1 ? [...this.sourceIds][0] : null;
+  }
+
+  toPlan(): ImportPlan {
+    const count = (status: ImportRowStatus) =>
+      this.aborted ? 0 : this.rows.filter((r) => r.status === status).length;
+    return {
+      status: this.status(),
+      aborted: this.aborted,
+      recordsRead: this.recordsRead,
+      recordsCreated: count('create'),
+      recordsUpdated: count('update'),
+      recordsSkipped: count('skip'),
+      recordsVerified: count('skip-verified'),
+      errors: this.errors,
+      warnings: this.warnings,
+      rows: this.rows,
+    };
+  }
+
+  private status(): ImportBatchStatus {
+    if (this.aborted || this.errors.length === this.recordsRead) return ImportBatchStatus.FAILED;
+    return this.errors.length > 0 ? ImportBatchStatus.PARTIAL : ImportBatchStatus.SUCCEEDED;
+  }
+}
 
 @Injectable()
 export class ImportService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async importFile(filePath: string): Promise<ImportSummary> {
-    const raw = readFileSync(filePath, 'utf-8');
-    const rows: CsvRow[] = parse(raw, {
-      columns: true,
-      skip_empty_lines: true,
-      trim: true,
-    });
+  /** Reports what importing the file would do. Only reads from the database. */
+  async planFile(
+    filePath: string,
+    options: Pick<ImportOptions, 'strict'> = {},
+  ): Promise<ImportPlan> {
+    const rows = this.readRows(filePath);
+    const run = new ImportRun(rows.length);
+    try {
+      await this.processRows(this.prisma, rows, run, { strict: options.strict, write: false });
+    } catch (e) {
+      if (!(e instanceof StrictAbort)) throw e;
+      run.abort();
+    }
+    return run.toPlan();
+  }
+
+  async importFile(filePath: string, options: ImportOptions = {}): Promise<ImportSummary> {
+    const rows = this.readRows(filePath);
 
     const batch = await this.prisma.importBatch.create({
       data: {
         filename: filePath,
+        label: options.label,
         status: ImportBatchStatus.PENDING,
         recordsRead: rows.length,
       },
     });
 
-    let recordsCreated = 0;
-    let recordsUpdated = 0;
-    let recordsSkipped = 0;
-    let recordsVerified = 0;
-    const errors: ImportRowError[] = [];
-
-    for (let i = 0; i < rows.length; i++) {
-      const rowNumber = i + 2; // header is row 1
-      const row = rows[i];
+    const run = new ImportRun(rows.length);
+    if (options.strict) {
       try {
-        const outcome = await this.importRow(row);
-        if (outcome === 'CREATE') recordsCreated++;
-        else if (outcome === 'UPDATE') recordsUpdated++;
-        else if (outcome === 'SKIP') recordsSkipped++;
-        else if (outcome === 'SKIP_VERIFIED') recordsVerified++;
+        await this.prisma.$transaction(
+          (tx) => this.processRows(tx, rows, run, { strict: true, write: true }),
+          { timeout: STRICT_TRANSACTION_TIMEOUT_MS },
+        );
       } catch (e) {
-        errors.push({
-          row: rowNumber,
-          name: row.name,
-          error: e instanceof Error ? e.message : String(e),
-        });
+        if (!(e instanceof StrictAbort)) throw e;
+        run.abort();
       }
+    } else {
+      await this.processRows(this.prisma, rows, run, { strict: false, write: true });
     }
 
-    const allFailed = rows.length > 0 && errors.length === rows.length;
-    const status =
-      rows.length === 0 || allFailed
-        ? ImportBatchStatus.FAILED
-        : errors.length > 0
-          ? ImportBatchStatus.PARTIAL
-          : ImportBatchStatus.SUCCEEDED;
-
+    const plan = run.toPlan();
+    const log = [...plan.errors, ...plan.warnings];
     const updated = await this.prisma.importBatch.update({
       where: { id: batch.id },
       data: {
-        status,
+        sourceId: run.commonSourceId(),
+        status: plan.status,
         completedAt: new Date(),
-        recordsCreated,
-        recordsUpdated,
-        recordsSkipped,
-        recordsVerified,
-        errorLog: errors.length > 0 ? (errors as unknown as Prisma.InputJsonValue) : Prisma.JsonNull,
+        recordsCreated: plan.recordsCreated,
+        recordsUpdated: plan.recordsUpdated,
+        recordsSkipped: plan.recordsSkipped,
+        recordsVerified: plan.recordsVerified,
+        errorLog: log.length > 0 ? (log as unknown as Prisma.InputJsonValue) : Prisma.JsonNull,
       },
     });
 
-    return {
-      batchId: updated.id,
-      status: updated.status,
-      recordsRead: rows.length,
-      recordsCreated,
-      recordsUpdated,
-      recordsSkipped,
-      recordsVerified,
-      errors,
-    };
+    return { batchId: updated.id, ...plan };
   }
 
-  private async importRow(
-    row: CsvRow,
-  ): Promise<'CREATE' | 'UPDATE' | 'SKIP' | 'SKIP_VERIFIED'> {
+  private readRows(filePath: string): NumberedRow[] {
+    const parsed = parse(readFileSync(filePath, 'utf-8'), {
+      bom: true,
+      columns: true,
+      comment: '#',
+      comment_no_infix: true, // only whole-line comments; "#" is legal in URLs
+      info: true,
+      skip_empty_lines: true,
+      trim: true,
+    }) as unknown as Array<{ record: CsvRow; info: { lines: number } }>;
+    return parsed.map(({ record, info }) => ({ line: info.lines, row: record }));
+  }
+
+  private async processRows(
+    db: Db,
+    rows: NumberedRow[],
+    run: ImportRun,
+    options: { strict?: boolean; write: boolean },
+  ): Promise<void> {
+    // Rows already handled in this run, so later duplicates see their effect
+    // even when nothing is being written.
+    const seen = new Map<string, StoredMedicine>();
+
+    for (const { line, row } of rows) {
+      try {
+        const parsed = await this.parseRow(db, row);
+        const key = JSON.stringify([
+          parsed.name,
+          parsed.manufacturer,
+          parsed.strength,
+          parsed.dosageForm,
+        ]);
+        const existing = seen.get(key) ?? (await this.findExisting(db, parsed));
+        const plan = this.planRow(parsed, existing);
+        const id = options.write ? await this.applyRow(db, plan) : (existing?.id ?? null);
+
+        if (plan.status === 'create' || plan.status === 'update') {
+          seen.set(key, { id, verified: false, state: this.resultingState(plan) });
+        }
+        run.record(line, plan);
+      } catch (e) {
+        run.fail(line, row.name, e instanceof Error ? e.message : String(e));
+        if (options.strict) throw new StrictAbort();
+      }
+    }
+  }
+
+  private async parseRow(db: Db, row: CsvRow): Promise<ParsedRow> {
     const name = row.name?.trim();
-    const genericName = row.generic?.trim();
-    const manufacturerName = row.manufacturer?.trim();
+    const generic = row.generic?.trim();
+    const manufacturer = row.manufacturer?.trim();
     const dosageFormRaw = row.dosageForm?.trim();
     const strength = row.strength?.trim();
 
     if (!name) throw new Error('name is required');
-    if (!genericName) throw new Error('generic is required');
-    if (!manufacturerName) throw new Error('manufacturer is required');
+    if (!generic) throw new Error('generic is required');
+    if (!manufacturer) throw new Error('manufacturer is required');
     if (!strength) throw new Error('strength is required');
     if (!dosageFormRaw) throw new Error('dosageForm is required');
 
@@ -135,122 +330,160 @@ export class ImportService {
       throw new Error(`invalid dosageForm: ${row.dosageForm}`);
     }
 
-    const sourceUrl = row.sourceUrl?.trim() || undefined;
+    const sourceUrl = row.sourceUrl?.trim() || null;
     if (sourceUrl && !sourceUrl.startsWith('https://')) {
       throw new Error(`sourceUrl must start with https://: ${sourceUrl}`);
     }
 
-    let sourceId: number | undefined;
-    const sourceCode = row.sourceCode?.trim();
+    let sourceId: number | null = null;
+    const sourceCode = row.sourceCode?.trim() || null;
     if (sourceCode) {
-      const source = await this.prisma.dataSource.findUnique({
-        where: { code: sourceCode },
-      });
+      const source = await db.dataSource.findUnique({ where: { code: sourceCode } });
       if (!source) {
         throw new Error(`unknown sourceCode: ${sourceCode}`);
       }
       sourceId = source.id;
     }
 
-    const pricePkrRaw = row.pricePkr?.trim();
-    if (pricePkrRaw && Number.isNaN(Number(pricePkrRaw))) {
-      throw new Error(`invalid pricePkr: ${pricePkrRaw}`);
-    }
-    const pricePkr = pricePkrRaw ? pricePkrRaw : null;
-
-    const generic = await this.prisma.generic.upsert({
-      where: { name: genericName },
-      update: {},
-      create: { name: genericName },
-    });
-
-    const manufacturer = await this.prisma.manufacturer.upsert({
-      where: { name: manufacturerName },
-      update: {},
-      create: { name: manufacturerName },
-    });
-
-    let categoryId: number | null = null;
-    const categoryName = row.category?.trim();
-    if (categoryName) {
-      const category = await this.prisma.category.upsert({
-        where: { name: categoryName },
-        update: {},
-        create: { name: categoryName },
-      });
-      categoryId = category.id;
+    const pricePkr = row.pricePkr?.trim() || null;
+    if (pricePkr && Number.isNaN(Number(pricePkr))) {
+      throw new Error(`invalid pricePkr: ${pricePkr}`);
     }
 
-    const packSize = row.packSize?.trim() || null;
-    const description = row.description?.trim() || null;
-    const sourceRecordId = row.sourceRecordId?.trim() || null;
-
-    const existing = await this.prisma.medicine.findUnique({
-      where: {
-        name_manufacturerId_strength_dosageForm: {
-          name,
-          manufacturerId: manufacturer.id,
-          strength,
-          dosageForm,
-        },
-      },
-    });
-
-    if (!existing) {
-      await this.prisma.medicine.create({
-        data: {
-          name,
-          genericId: generic.id,
-          manufacturerId: manufacturer.id,
-          categoryId,
-          dosageForm,
-          strength,
-          packSize,
-          description,
-          pricePkr,
-          sourceId,
-          sourceUrl,
-          sourceRecordId,
-          lastSyncedAt: new Date(),
-        },
-      });
-      return 'CREATE';
-    }
-
-    if (existing.verified) {
-      return 'SKIP_VERIFIED';
-    }
-
-    const changed =
-      existing.genericId !== generic.id ||
-      existing.categoryId !== categoryId ||
-      existing.packSize !== packSize ||
-      existing.description !== description ||
-      (existing.pricePkr === null
-        ? pricePkr !== null
-        : pricePkr === null || Number(existing.pricePkr) !== Number(pricePkr)) ||
-      (existing.sourceId ?? null) !== (sourceId ?? null) ||
-      (existing.sourceUrl ?? null) !== (sourceUrl ?? null) ||
-      (existing.sourceRecordId ?? null) !== sourceRecordId;
-
-    if (!changed) {
-      return 'SKIP';
-    }
-
-    await this.prisma.medicine.update({
-      where: { id: existing.id },
-      data: {
-        genericId: generic.id,
-        categoryId,
-        packSize,
-        description,
+    return {
+      name,
+      manufacturer,
+      strength,
+      dosageForm,
+      sourceId,
+      state: {
+        generic,
+        category: row.category?.trim() || null,
+        packSize: row.packSize?.trim() || null,
+        description: row.description?.trim() || null,
         pricePkr,
-        sourceId,
+        sourceCode,
         sourceUrl,
-        sourceRecordId,
-        lastSyncedAt: new Date(),
+        sourceRecordId: row.sourceRecordId?.trim() || null,
+      },
+    };
+  }
+
+  private async findExisting(db: Db, parsed: ParsedRow): Promise<StoredMedicine | null> {
+    const medicine = await db.medicine.findFirst({
+      where: {
+        name: parsed.name,
+        strength: parsed.strength,
+        dosageForm: parsed.dosageForm,
+        manufacturer: { name: parsed.manufacturer },
+      },
+      include: { generic: true, category: true, source: true },
+    });
+    if (!medicine) return null;
+    return {
+      id: medicine.id,
+      verified: medicine.verified,
+      state: {
+        generic: medicine.generic.name,
+        category: medicine.category?.name ?? null,
+        packSize: medicine.packSize,
+        description: medicine.description,
+        pricePkr: medicine.pricePkr?.toString() ?? null,
+        sourceCode: medicine.source?.code ?? null,
+        sourceUrl: medicine.sourceUrl,
+        sourceRecordId: medicine.sourceRecordId,
+      },
+    };
+  }
+
+  private planRow(parsed: ParsedRow, existing: StoredMedicine | null): RowPlan {
+    if (!existing) return { parsed, existing, status: 'create', changes: [] };
+
+    const before = existing.state;
+    const after = parsed.state;
+    const changedFields = STATE_FIELDS.filter((field) =>
+      field === 'pricePkr'
+        ? !samePrice(before.pricePkr, after.pricePkr)
+        : before[field] !== after[field],
+    );
+    const changes = changedFields.map(
+      (field) => `${field}: ${before[field] ?? '(empty)'} -> ${after[field] ?? '(empty)'}`,
+    );
+    const status = existing.verified ? 'skip-verified' : changes.length > 0 ? 'update' : 'skip';
+
+    const disputed = changedFields.filter((field) => !PROVENANCE_FIELDS.has(field));
+    const sourcesDiffer =
+      before.sourceCode !== null &&
+      after.sourceCode !== null &&
+      before.sourceCode !== after.sourceCode;
+    const warning =
+      sourcesDiffer && disputed.length > 0
+        ? `source ${after.sourceCode} disagrees with ${before.sourceCode} on ${disputed.join(', ')}; ` +
+          (existing.verified ? 'kept the verified record' : 'the newer import won')
+        : undefined;
+
+    return { parsed, existing, status, changes, warning };
+  }
+
+  /** State after the row is applied. An update without a sourceCode or
+   * sourceUrl leaves the stored value in place. */
+  private resultingState({ parsed, existing }: RowPlan): MedicineState {
+    return {
+      ...parsed.state,
+      sourceCode: parsed.state.sourceCode ?? existing?.state.sourceCode ?? null,
+      sourceUrl: parsed.state.sourceUrl ?? existing?.state.sourceUrl ?? null,
+    };
+  }
+
+  private async applyRow(db: Db, plan: RowPlan): Promise<number | null> {
+    const { parsed, existing } = plan;
+    if (plan.status !== 'create' && plan.status !== 'update') return existing?.id ?? null;
+
+    const { state } = parsed;
+    const generic = await db.generic.upsert({
+      where: { name: state.generic },
+      update: {},
+      create: { name: state.generic },
+    });
+    const category = state.category
+      ? await db.category.upsert({
+          where: { name: state.category },
+          update: {},
+          create: { name: state.category },
+        })
+      : null;
+
+    const data = {
+      genericId: generic.id,
+      categoryId: category?.id ?? null,
+      packSize: state.packSize,
+      description: state.description,
+      pricePkr: state.pricePkr,
+      sourceId: parsed.sourceId ?? undefined,
+      sourceUrl: state.sourceUrl ?? undefined,
+      sourceRecordId: state.sourceRecordId,
+      lastSyncedAt: new Date(),
+    };
+
+    if (existing?.id != null) {
+      await db.medicine.update({ where: { id: existing.id }, data });
+      return existing.id;
+    }
+
+    const manufacturer = await db.manufacturer.upsert({
+      where: { name: parsed.manufacturer },
+      update: {},
+      create: { name: parsed.manufacturer },
+    });
+    const created = await db.medicine.create({
+      data: {
+        ...data,
+        name: parsed.name,
+        manufacturerId: manufacturer.id,
+        dosageForm: parsed.dosageForm,
+        strength: parsed.strength,
       },
     });
-    return 'UPDATE';
+    return created.id;
   }
 }
