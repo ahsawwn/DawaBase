@@ -20,6 +20,7 @@ export interface IsolatedApp {
   prisma: PrismaService;
   importCsv(name: string, lines: string[], label?: string): Promise<ImportSummary>;
   seed(): void;
+  seedSources(): void;
   clearCache(): Promise<void>;
   close(): Promise<void>;
 }
@@ -63,6 +64,7 @@ export async function createIsolatedApp(): Promise<IsolatedApp> {
       return app.get(ImportService).importFile(file, { label });
     },
     seed: () => void run('tsx/cli', 'prisma/seed.ts'),
+    seedSources: () => void run('tsx/cli', 'prisma/seed-sources.ts'),
     clearCache: () => app.get(CACHE_MANAGER).reset(),
     close: async () => {
       await prisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
