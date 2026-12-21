@@ -1,6 +1,8 @@
 # DawaBase
 
-[![CI](https://github.com/ahsawwn/dawabase/actions/workflows/ci.yml/badge.svg)](https://github.com/ahsawwn/dawabase/actions/workflows/ci.yml)
+[![CI](https://github.com/ahsawwn/DawaBase/actions/workflows/ci.yml/badge.svg)](https://github.com/ahsawwn/DawaBase/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/ahsawwn/DawaBase)](https://github.com/ahsawwn/DawaBase/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 The open, free medicine database for Pakistan.
 
@@ -10,6 +12,32 @@ No free, open API exists for Pakistani medicine data — every hospital
 system, pharmacy app, and student project re-types the same brand,
 generic, category, and manufacturer info from PDFs. DawaBase fixes this
 with one clean, open-source REST API anyone can integrate.
+
+## Try the live API
+
+The API runs at **https://dawabase-api-77zf.onrender.com**, no key needed:
+
+```bash
+curl https://dawabase-api-77zf.onrender.com/v1/health
+curl "https://dawabase-api-77zf.onrender.com/v1/medicines?q=axesom"
+curl https://dawabase-api-77zf.onrender.com/v1/stats
+```
+
+Interactive docs: https://dawabase-api-77zf.onrender.com/docs
+
+It runs on Render's free tier, which sleeps after about 15 minutes idle: the
+first request after that can take 30–60 seconds while it wakes up.
+
+## Download the app
+
+The Android app (search and medicine detail, pointed at the live API) is on
+the [latest release](https://github.com/ahsawwn/DawaBase/releases/latest):
+download `app-release.apk` on your phone and open it. Android asks you to
+allow installs from your browser or file manager the first time. There is no
+Play Store or iOS build yet.
+
+The data is early and not yet verified by a curator. **Don't use it for
+medical decisions.**
 
 ## Quick start
 
@@ -255,6 +283,7 @@ infra/
 - Phase 3 — CSV import pipeline and data provenance ✓
 - Phase 4 — import tooling, data sourcing policy, first real data (Highnoon) ✓
 - Phase 5 — Mobile app v1 (search + detail) ✓
+- Phase 6 — live API on Render, Android APK release (v0.1.0) ✓
 
 ## Contributing
 
