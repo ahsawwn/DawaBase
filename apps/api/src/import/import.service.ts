@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
 import { parse } from 'csv-parse/sync';
 import { DosageForm, ImportBatchStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { publicRowError, RowValidationError } from './row-error';
 
 export interface ImportRowError {
   row: number;
@@ -201,6 +202,8 @@ class ImportRun {
 
 @Injectable()
 export class ImportService {
+  private readonly logger = new Logger(ImportService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   /** Reports what importing the file would do. Only reads from the database. */
@@ -306,7 +309,11 @@ export class ImportService {
         }
         run.record(line, plan);
       } catch (e) {
-        run.fail(line, row.name, e instanceof Error ? e.message : String(e));
+        if (!(e instanceof RowValidationError)) {
+          // Full details go to the operator's console only, never the errorLog.
+          this.logger.error(`Row ${line} failed`, e instanceof Error ? e.stack : String(e));
+        }
+        run.fail(line, row.name, publicRowError(e, line));
         if (options.strict) throw new StrictAbort();
       }
     }
@@ -319,20 +326,20 @@ export class ImportService {
     const dosageFormRaw = row.dosageForm?.trim();
     const strength = row.strength?.trim();
 
-    if (!name) throw new Error('name is required');
-    if (!generic) throw new Error('generic is required');
-    if (!manufacturer) throw new Error('manufacturer is required');
-    if (!strength) throw new Error('strength is required');
-    if (!dosageFormRaw) throw new Error('dosageForm is required');
+    if (!name) throw new RowValidationError('name is required');
+    if (!generic) throw new RowValidationError('generic is required');
+    if (!manufacturer) throw new RowValidationError('manufacturer is required');
+    if (!strength) throw new RowValidationError('strength is required');
+    if (!dosageFormRaw) throw new RowValidationError('dosageForm is required');
 
     const dosageForm = dosageFormRaw.toUpperCase() as DosageForm;
     if (!DOSAGE_FORMS.has(dosageForm)) {
-      throw new Error(`invalid dosageForm: ${row.dosageForm}`);
+      throw new RowValidationError(`invalid dosageForm: ${row.dosageForm}`);
     }
 
     const sourceUrl = row.sourceUrl?.trim() || null;
     if (sourceUrl && !sourceUrl.startsWith('https://')) {
-      throw new Error(`sourceUrl must start with https://: ${sourceUrl}`);
+      throw new RowValidationError(`sourceUrl must start with https://: ${sourceUrl}`);
     }
 
     let sourceId: number | null = null;
@@ -340,14 +347,14 @@ export class ImportService {
     if (sourceCode) {
       const source = await db.dataSource.findUnique({ where: { code: sourceCode } });
       if (!source) {
-        throw new Error(`unknown sourceCode: ${sourceCode}`);
+        throw new RowValidationError(`unknown sourceCode: ${sourceCode}`);
       }
       sourceId = source.id;
     }
 
     const pricePkr = row.pricePkr?.trim() || null;
     if (pricePkr && Number.isNaN(Number(pricePkr))) {
-      throw new Error(`invalid pricePkr: ${pricePkr}`);
+      throw new RowValidationError(`invalid pricePkr: ${pricePkr}`);
     }
 
     return {

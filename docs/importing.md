@@ -85,6 +85,10 @@ the batch continues processing remaining rows. Final `ImportBatch.status`:
 
 Row numbers in the log are line numbers in the file.
 
+The log is public through `GET /v1/imports/:id`, so an unexpected database
+error is stored as a short general message. The full error is printed only
+in the console of whoever runs the import.
+
 - `SUCCEEDED` — zero errors.
 - `PARTIAL` — some rows errored, some succeeded.
 - `FAILED` — every row errored, or a `--strict` import was rolled back.
