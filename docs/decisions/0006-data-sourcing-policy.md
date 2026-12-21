@@ -83,11 +83,10 @@ from it, and note the request in its source guide.
   - `verified: false` means imported or sample data that no curator has
     checked.
   - `verified: true` means a curator compared the record with its source.
-- Every full medicine record includes `verified`, and `GET /v1/stats`
-  reports both totals. Consumers that need checked data only should use
+- Every response that lists a medicine includes `verified`, and
+  `GET /v1/stats` reports both totals. In `GET /v1/search` it is under
+  `extra`. Consumers that need checked data only should use
   `GET /v1/medicines?verified=true`.
-- `GET /v1/search`, and the short medicine lists on generics, categories and
-  manufacturers, don't include `verified` yet. They should.
 - Only a human curator sets `verified = true`. The import pipeline never
   does.
 - A curator may verify a whole batch, but must give the reason and what was

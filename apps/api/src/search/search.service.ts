@@ -46,6 +46,7 @@ export class SearchService {
           genericName: m.generic.name,
           strength: m.strength,
           form: m.dosageForm,
+          verified: m.verified,
         },
       })),
       ...generics.map((g) => ({
