@@ -49,5 +49,11 @@ GET http://localhost:3000/v1/search?q=p
 ### Dataset stats
 GET http://localhost:3000/v1/stats
 
+### Import history
+GET http://localhost:3000/v1/imports?limit=5
+
+### Import by id
+GET http://localhost:3000/v1/imports/1
+
 ### OpenAPI JSON
 GET http://localhost:3000/docs-json

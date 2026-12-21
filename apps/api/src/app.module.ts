@@ -13,6 +13,7 @@ import { ManufacturersModule } from './manufacturers/manufacturers.module';
 import { SearchModule } from './search/search.module';
 import { SourcesModule } from './sources/sources.module';
 import { StatsModule } from './stats/stats.module';
+import { ImportsModule } from './imports/imports.module';
 import { ImportModule } from './import/import.module';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 
@@ -39,6 +40,7 @@ import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
     SearchModule,
     SourcesModule,
     ImportModule,
+    ImportsModule,
     StatsModule,
   ],
   controllers: [AppController],
