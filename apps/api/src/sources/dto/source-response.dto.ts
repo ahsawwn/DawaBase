@@ -11,10 +11,6 @@ export class SourceResponseDto {
   medicineCount!: number;
 }
 
-export class SourceMedicineSummaryDto extends MedicineSummaryDto {
-  verified!: boolean;
-}
-
 export class SourceDetailResponseDto extends SourceResponseDto {
-  medicines!: SourceMedicineSummaryDto[];
+  medicines!: MedicineSummaryDto[];
 }

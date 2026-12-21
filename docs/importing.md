@@ -7,7 +7,25 @@ through the CSV import pipeline described here.
 Run an import with:
 
 ```
-pnpm --filter api import <path-to-csv>
+pnpm --filter api run import <path-to-csv>
+```
+
+The `run` is required: without it, pnpm runs its own `import` command. The
+path is relative to `apps/api`, e.g. `prisma/import/demo.csv`.
+
+## Options
+
+| Option | Effect |
+|--------|--------|
+| `--dry-run` | Prints what would happen. Writes nothing, not even an `ImportBatch`. |
+| `--diff` | Prints the outcome of every row: `create`, `update`, `skip`, `skip-verified` or `error`. **Still imports** unless combined with `--dry-run`. |
+| `--strict` | The first error rolls back the whole import. The attempt is still logged as a `FAILED` batch. |
+| `--batch-name "<label>"` | Stores a label on the `ImportBatch`. |
+
+Preview a file before importing it:
+
+```
+pnpm --filter api run import prisma/import/demo.csv --dry-run --diff
 ```
 
 ## File format
@@ -15,6 +33,8 @@ pnpm --filter api import <path-to-csv>
 - UTF-8 CSV, comma-separated, quoted only where a value needs it
   (contains a comma, quote, or newline).
 - First row is the header row.
+- Lines starting with `#` are comments, and may come before the header.
+  A `#` elsewhere in a line is ordinary text.
 
 ## Columns
 
@@ -40,6 +60,24 @@ pnpm --filter api import <path-to-csv>
 | `sourceRecordId` | Source's own identifier for this record, if any              |
 | `sourceUrl`      | Must start with `https://` when present                      |
 
+### Absent or empty
+
+For `sourceCode`, `sourceRecordId` and `sourceUrl`, leaving out the column
+is different from leaving it empty:
+
+| In the file | Effect on an existing record |
+|-------------|------------------------------|
+| No such column in the header | Kept as is |
+| Column present, value empty | Cleared |
+| Column present, with a value | Set to that value |
+
+For `category`, `packSize`, `pricePkr` and `description`, an absent column
+and an empty value both clear the stored value.
+
+If a file updates other fields but has no `sourceCode` column, the new
+values stay credited to the old source. Always include `sourceCode` when
+importing real data.
+
 ## Deduplication
 
 The uniqueness key is `(name, manufacturer, strength, dosageForm)` — the
@@ -63,18 +101,39 @@ database state: no duplicate rows, no phantom updates.
 Per-row errors are collected into `ImportBatch.errorLog` as an array;
 the batch continues processing remaining rows. Final `ImportBatch.status`:
 
+Row numbers in the log are line numbers in the file.
+
+The log is public through `GET /v1/imports/:id`, so an unexpected database
+error is stored as a short general message. The full error is printed only
+in the console of whoever runs the import.
+
 - `SUCCEEDED` — zero errors.
 - `PARTIAL` — some rows errored, some succeeded.
-- `FAILED` — every row errored, or the file could not be parsed at all.
+- `FAILED` — every row errored, or a `--strict` import was rolled back.
+
+A file that can't be read or parsed stops the import before a batch is
+created.
+
+`errorLog` also holds warnings, which have a `warning` field instead of
+`error` and don't affect the status. One is logged when a row disagrees
+with a record from a different source: the newer import wins, unless the
+record is verified, in which case it is kept.
+
+`ImportBatch.sourceId` is set when every valid row has the same
+`sourceCode`, and left empty otherwise.
 
 ## Example CSV
 
+The products, source and links below are made up. Use a `sourceCode` only
+for data that really came from that source
+(see [ADR-0006](decisions/0006-data-sourcing-policy.md)).
+
 ```csv
+# Source: https://example.com/products (accessed 2026-12-22)
 name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,sourceCode,sourceRecordId,sourceUrl
-Panadol,Paracetamol,GSK Pakistan,Analgesic,TABLET,500 mg,10 tablets,45.00,manufacturer-gsk-pk,,https://www.gsk.com/en-gb/products/panadol/
-Augmentin,Amoxicillin + Clavulanic Acid,GSK Pakistan,Antibiotic,TABLET,625 mg,6 tablets,480.00,manufacturer-gsk-pk,,https://www.gsk.com/en-gb/products/augmentin/
-Brufen,Ibuprofen,Abbott Pakistan,Analgesic,TABLET,400 mg,10 tablets,90.00,manufacturer-abbott-pk,,
+Examplol,Paracetamol,Example Pharma,Analgesic,TABLET,500 mg,10 tablets,45.00,example-source,EX-001,https://example.com/products/examplol
+Examplicin,Amoxicillin,Example Pharma,Antibiotic,CAPSULE,250 mg,,,example-source,EX-002,https://example.com/products/examplicin
 ```
 
-Prices above are approximate as of 2026 and must be spot-checked against
-the source before verification.
+For a file you can import as is, see `apps/api/prisma/import/demo.csv`. It
+holds sample data with no source.

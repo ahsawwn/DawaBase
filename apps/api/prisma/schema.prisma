@@ -138,6 +138,7 @@ model ImportBatch {
   sourceId        Int?
   source          DataSource?       @relation(fields: [sourceId], references: [id])
   filename        String
+  label           String?           // optional human label for the batch
   status          ImportBatchStatus @default(PENDING)
   startedAt       DateTime          @default(now())
   completedAt     DateTime?

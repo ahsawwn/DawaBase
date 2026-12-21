@@ -53,5 +53,5 @@ USER app
 
 EXPOSE 3000
 
-# Run migrations then start
-CMD ["sh", "-c", "pnpm --filter api exec prisma migrate deploy && node apps/api/dist/main.js"]
+# Run migrations, seed the DataSource registry (idempotent, no demo data), then start
+CMD ["sh", "-c", "pnpm --filter api exec prisma migrate deploy && pnpm --filter api seed:sources && node apps/api/dist/main.js"]

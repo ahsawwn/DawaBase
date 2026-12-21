@@ -42,6 +42,9 @@ pnpm dev:mobile
 - `GET /v1/search?q=&limit=` — unified search across medicines, generics, manufacturers
 - `GET /v1/sources` — list DataSources with `medicineCount`
 - `GET /v1/sources/:code` — DataSource detail with its medicines
+- `GET /v1/stats` — dataset counts by source, category and dosage form, plus the last import
+- `GET /v1/imports?limit=&offset=&status=` — import history, newest first
+- `GET /v1/imports/:id` — one import with its error log
 - `GET /docs` — Swagger UI
 
 Example search:
@@ -129,8 +132,19 @@ pipeline for real data.
 
 Every medicine can carry a traceable origin (`DataSource`) and a human
 verification flag — imports never overwrite a verified record. See
-[ADR-0005](docs/decisions/0005-data-provenance.md) for the model and
-[docs/importing.md](docs/importing.md) for the CSV format.
+[ADR-0005](docs/decisions/0005-data-provenance.md) for the model.
+
+Data comes only from public manufacturer, government and industry pages,
+with a link to the source on every imported medicine. If a source asks us to
+remove its data, we do so within 24 hours.
+New imports are served straight away with `verified: false` until a curator
+checks them:
+
+- [ADR-0006](docs/decisions/0006-data-sourcing-policy.md) — which sources
+  are allowed, and what happens when they disagree
+- [Curation guide](docs/curation/README.md) — how to go from a source to
+  verified medicines
+- [Import format](docs/importing.md) — CSV columns and import options
 
 ### Importing data
 
@@ -138,13 +152,31 @@ verification flag — imports never overwrite a verified record. See
 pnpm db:up
 pnpm --filter api exec prisma migrate deploy
 pnpm --filter api exec prisma db seed
+pnpm --filter api run import prisma/import/demo.csv --dry-run --diff   # preview
 pnpm --filter api run import prisma/import/demo.csv
-pnpm --filter api run verify 1 --by=ahsan
 ```
+
+`demo.csv` is sample data that matches the seed, so on a freshly seeded
+database every row is skipped. Don't mark demo medicines as verified.
 
 (`pnpm --filter api <script>` resolves to pnpm's own `import` subcommand,
 so these need the explicit `run`; the CSV path is relative to `apps/api`,
 since `--filter` changes the working directory there.)
+
+## Data status
+
+DawaBase is at an early stage: the seed medicines are sample data, not
+checked facts. For current totals, including how many medicines are
+verified and where they came from, see `GET /v1/stats`:
+
+```bash
+curl http://localhost:3000/v1/stats
+```
+
+`GET /v1/imports` lists every import.
+
+**Don't use this data for medical decisions.** Check `verified` and
+`source` on each medicine before relying on it.
 
 ## Tech stack
 

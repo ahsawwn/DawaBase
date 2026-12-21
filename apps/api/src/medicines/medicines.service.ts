@@ -50,7 +50,9 @@ export class MedicinesService {
       this.prisma.medicine.findMany({
         where,
         include: MEDICINE_INCLUDE,
-        orderBy: { [sort]: dto.order ?? 'asc' },
+        // None of the sort fields is unique, so add id as a tie-breaker; without
+        // it, rows with equal values can repeat or go missing across pages.
+        orderBy: [{ [sort]: dto.order ?? 'asc' }, { id: dto.order ?? 'asc' }],
         skip: dto.offset,
         take: dto.limit,
       }),

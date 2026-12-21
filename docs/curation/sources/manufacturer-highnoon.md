@@ -1,0 +1,53 @@
+# manufacturer-highnoon: Highnoon Laboratories
+
+## Source check
+
+**Approved under [ADR-0006](../../decisions/0006-data-sourcing-policy.md).**
+
+- Public pages, no login. `robots.txt` blocks only `/wp-admin/`.
+- Terms: none found; the privacy page is about personal data. The footer
+  has a general "All Rights Reserved" line.
+- Permission: requested by email in December 2026; not required by
+  ADR-0006.
+- Checked: 2026-12-22
+
+Copy facts only, never descriptions, images or leaflets. The old address,
+`www.highnoon.com.pk`, didn't load over HTTPS when checked.
+
+## Product pages
+
+[Products](https://highnoon-labs.com/products/) are grouped by therapeutic
+area, e.g. [Cardiology](https://highnoon-labs.com/productcat/cardiology/).
+Each area lists brand and generic names, linking to a page per brand, e.g.
+[Loprin](https://highnoon-labs.com/hi_products/loprin/).
+
+| Shown on the page | CSV column | Notes |
+|-------------------|------------|-------|
+| Brand name | `name` | |
+| Generic name | `generic` | `Enteric-coated Aspirin` becomes `Aspirin` |
+| Composition | `strength`, `dosageForm` | Lists each strength, e.g. `Loprin 75mg Tablet` |
+| Presentation | `packSize` | e.g. `blister pack of 30 tablets` |
+| Description | none | Don't copy it; it's the company's own text |
+
+Prices aren't shown, so leave `pricePkr` blank. Use the brand's page as
+`sourceUrl`.
+
+### Gotchas
+
+- One page can cover several strengths. Add one row for each.
+- Highnoon's therapeutic areas don't match our categories. `Cardiology`,
+  for example, covers more than `Antihypertensive`. Leave `category` blank
+  unless the match is clear.
+
+**TODO:** only the Loprin page has been checked. Confirm that other brand
+pages use the same layout.
+
+## Imports
+
+| Batch | File | Rows | Verified |
+|-------|------|------|----------|
+| 1, 2026-12-22 | `apps/api/prisma/import/real-highnoon-001.csv` | 20 created | Axesom 20 mg, Nebix 5 mg |
+
+Batch 1 was imported into a local development database only. Import it on
+each other database with the same file, then verify rows there: batch and
+medicine IDs differ between databases.

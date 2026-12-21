@@ -23,7 +23,8 @@ export class CategoriesService {
       where: { id },
       include: {
         medicines: {
-          select: { id: true, name: true, strength: true, dosageForm: true },
+          select: { id: true, name: true, strength: true, dosageForm: true, verified: true },
+          orderBy: [{ name: 'asc' }, { id: 'asc' }],
         },
       },
     });
