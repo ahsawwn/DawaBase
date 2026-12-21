@@ -11,8 +11,7 @@
   "errors or omissions", and says it "cannot be used as a reference for any
   purpose". Check its values carefully before verifying.
 - The price index has a general "All rights reserved" line.
-- Permission: requested by email in December 2026; not required by
-  ADR-0006.
+- Permission: not required by ADR-0006.
 - Checked: 2026-12-22
 
 ## PharmaPrice Index
