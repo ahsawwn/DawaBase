@@ -1,0 +1,6 @@
+# Store text files with LF and check them out with LF on every OS, so
+# core.autocrlf on Windows does not mark unchanged files as modified.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
