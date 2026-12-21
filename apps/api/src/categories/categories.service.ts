@@ -24,6 +24,7 @@ export class CategoriesService {
       include: {
         medicines: {
           select: { id: true, name: true, strength: true, dosageForm: true, verified: true },
+          orderBy: [{ name: 'asc' }, { id: 'asc' }],
         },
       },
     });
