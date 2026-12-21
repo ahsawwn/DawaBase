@@ -28,6 +28,42 @@ In another terminal:
 pnpm dev:mobile
 ```
 
+## Run the mobile app
+
+```bash
+# Prereqs: Flutter SDK, a device/emulator, the API running on
+# localhost:3000 (via `pnpm dev:api` and `pnpm db:up`)
+
+cd apps/mobile
+flutter pub get
+
+# Android emulator:
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000
+# iOS simulator:
+flutter run --dart-define=API_BASE_URL=http://localhost:3000
+# Physical Android device on same Wi-Fi (replace with your laptop IP):
+flutter run --dart-define=API_BASE_URL=http://192.168.1.10:3000
+```
+
+Without `--dart-define`, the app uses `http://10.0.2.2:3000` (the Android
+emulator default), which is what `pnpm dev:mobile` runs. The production API is
+`https://dawabase-api-77zf.onrender.com`.
+
+On a physical device, Windows Firewall may block port 3000 — allow Node.js in
+Windows Defender Firewall once.
+
+Plain HTTP is allowed only in Android debug builds and for local addresses on
+iOS; release builds need an HTTPS API.
+
+Checks and code generation:
+
+```bash
+cd apps/mobile
+flutter analyze
+flutter test
+dart run build_runner build   # after changing a freezed model
+```
+
 ## API Endpoints
 
 - `GET /v1` — API metadata
@@ -206,6 +242,9 @@ infra/
 - Phase 0 — repo scaffold, mobile scaffold, domain ADRs ✓
 - Phase 1 — domain models, read-only resource endpoints, seed data ✓
 - Phase 2 — production Dockerfile, CI, Render deploy config, Swagger cleanup ✓
+- Phase 3 — CSV import pipeline and data provenance ✓
+- Phase 4 — import tooling, data sourcing policy, first real data (Highnoon) ✓
+- Phase 5 — Mobile app v1 (search + detail) ✓
 
 ## Contributing
 
