@@ -7,10 +7,13 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { Prisma } from '@prisma/client';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { ImportService } from '../src/import/import.service';
+import { publicRowError } from '../src/import/row-error';
 
 const MANUFACTURER = 'E2E Test Manufacturer';
 const GENERIC = 'E2E Test Generic';
@@ -445,5 +448,127 @@ describe('Import pipeline (e2e)', () => {
         warning: expect.stringContaining('kept the verified record'),
       }),
     ]);
+  });
+
+  describe('sourceCode on an existing sourced record', () => {
+    const name = 'E2E Provenance';
+    const URL_A = 'https://example.com/a';
+    const base = 'name,generic,manufacturer,dosageForm,strength,pricePkr';
+    const values = (price: string) => `${name},${GENERIC},${MANUFACTURER},TABLET,1 mg,${price}`;
+    const stored = () =>
+      prisma.medicine.findFirst({ where: { name }, include: { source: true } });
+    const importLines = (file: string, ...lines: string[]) =>
+      importService.importFile(writeCsv(file, lines.join('\n')));
+
+    beforeEach(async () => {
+      await prisma.medicine.deleteMany({ where: { name } });
+      await importLines(
+        'prov-setup.csv',
+        `${base},sourceCode,sourceRecordId,sourceUrl`,
+        `${values('10')},${SOURCE_CODE},R-1,${URL_A}`,
+      );
+    });
+
+    it('absent columns leave the source alone, and a re-import is skipped', async () => {
+      const update = await importLines('prov-absent.csv', base, values('20'));
+      expect(update.rows[0]).toMatchObject({ status: 'update', changes: ['pricePkr: 10 -> 20'] });
+      expect(await stored()).toMatchObject({
+        source: { code: SOURCE_CODE },
+        sourceUrl: URL_A,
+        sourceRecordId: 'R-1',
+      });
+
+      const again = await importLines('prov-absent.csv', base, values('20'));
+      expect(again).toMatchObject({ recordsUpdated: 0, recordsSkipped: 1 });
+    });
+
+    it('empty values clear the source, and a re-import is skipped', async () => {
+      const lines = [`${base},sourceCode,sourceRecordId,sourceUrl`, `${values('10')},,,`];
+      expect(await importLines('prov-empty.csv', ...lines)).toMatchObject({ recordsUpdated: 1 });
+      expect(await stored()).toMatchObject({
+        sourceId: null,
+        sourceUrl: null,
+        sourceRecordId: null,
+      });
+      expect(await importLines('prov-empty.csv', ...lines)).toMatchObject({ recordsSkipped: 1 });
+    });
+
+    it('a value sets the source', async () => {
+      const result = await importLines(
+        'prov-value.csv',
+        `${base},sourceCode`,
+        `${values('10')},${OTHER_SOURCE_CODE}`,
+      );
+      expect(result).toMatchObject({ recordsUpdated: 1 });
+      expect((await stored())!.source!.code).toBe(OTHER_SOURCE_CODE);
+    });
+
+    it('a new record without a sourceCode column has no source', async () => {
+      await prisma.medicine.deleteMany({ where: { name } });
+      await importLines('prov-new.csv', base, values('10'));
+      expect((await stored())!.sourceId).toBeNull();
+    });
+  });
+
+  describe('error log contents', () => {
+    let logged: jest.SpyInstance;
+    beforeEach(() => {
+      logged = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    });
+    afterEach(() => logged.mockRestore());
+
+    const generic = (n: number) =>
+      `Database error while processing row ${n}. Contact maintainers with the batch id.`;
+
+    it('an unexpected database error is stored as a short generic message', async () => {
+      // Too large for the price column, so Postgres itself rejects the row.
+      const csv = writeCsv(
+        'db-error.csv',
+        [HEADER, row('E2E Overflow', '99999999999999'), row('E2E After Overflow', '10')].join('\n'),
+      );
+
+      const result = await importService.importFile(csv);
+
+      expect(result).toMatchObject({ status: 'PARTIAL', recordsCreated: 1 });
+      const batch = await prisma.importBatch.findUnique({ where: { id: result.batchId } });
+      expect(batch!.errorLog).toEqual([{ row: 2, name: 'E2E Overflow', error: generic(2) }]);
+      // The operator still gets the real cause.
+      expect(logged.mock.calls[0][1]).toContain('numeric field overflow');
+    });
+
+    it('never exposes stack traces, SQL, connection strings or paths', () => {
+      const secrets = [
+        new Error('connect postgresql://user:secret@db:5432/prod failed'),
+        new Error("ENOENT: open 'C:\\Users\\someone\\file.csv'"),
+        new TypeError('SELECT * FROM "Medicine" exploded'),
+        'a thrown string',
+        { password: 'secret' },
+        undefined,
+      ];
+      for (const e of secrets) expect(publicRowError(e, 7)).toBe(generic(7));
+    });
+
+    it('keeps the description of a documented Prisma error, without the code excerpt', async () => {
+      await importService.importFile(
+        writeCsv('unique.csv', [HEADER, row('E2E Unique', '10')].join('\n')),
+      );
+      const { id, createdAt, updatedAt, ...copy } = (await prisma.medicine.findFirst({
+        where: { name: 'E2E Unique' },
+      }))!;
+      const error = await prisma.medicine.create({ data: copy }).catch((e) => e);
+
+      expect(error.message).toContain('invocation in'); // the raw message does leak
+      expect(publicRowError(error, 2)).toBe(
+        'Unique constraint failed on the fields: (`name`,`manufacturerId`,`strength`,`dosageForm`) (P2002)',
+      );
+    });
+
+    it('falls back when a documented error carries internals', () => {
+      const known = (code: string, message: string) =>
+        new Prisma.PrismaClientKnownRequestError(message, { code, clientVersion: 'x' });
+      expect(publicRowError(known('P2010', 'Raw query failed. SELECT 1'), 3)).toBe(generic(3));
+      expect(publicRowError(known('P2024', 'timeout at postgresql://u:p@h/db'), 3)).toBe(generic(3));
+      expect(publicRowError(known('P1001', "Can't reach database server at db"), 3)).toBe(generic(3));
+    });
   });
 });

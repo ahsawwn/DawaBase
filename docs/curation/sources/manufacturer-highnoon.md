@@ -1,12 +1,18 @@
 # manufacturer-highnoon: Highnoon Laboratories
 
-## Permission
+## Source check
 
-**None recorded. Don't import from this source yet.**
+**Approved under [ADR-0006](../../decisions/0006-data-sourcing-policy.md).**
 
-- The site is marked "All Rights Reserved", and no terms of use were found.
-  DawaBase needs Highnoon's written consent.
+- Public pages, no login. `robots.txt` blocks only `/wp-admin/`.
+- Terms: none found; the privacy page is about personal data. The footer
+  has a general "All Rights Reserved" line.
+- Permission: requested by email in December 2026; not required by
+  ADR-0006.
 - Checked: 2026-12-22
+
+Copy facts only, never descriptions, images or leaflets. The old address,
+`www.highnoon.com.pk`, didn't load over HTTPS when checked.
 
 ## Product pages
 

@@ -13,4 +13,7 @@ export class MedicineSummaryDto {
 
   @ApiProperty({ enum: DosageForm, example: DosageForm.TABLET })
   dosageForm!: DosageForm;
+
+  @ApiProperty({ example: false, description: 'Whether a curator checked it against its source' })
+  verified!: boolean;
 }

@@ -1,16 +1,18 @@
 # drap: Drug Regulatory Authority of Pakistan
 
-## Permission
+## Source check
 
-**None recorded. Don't import from this source yet.**
+**Approved under [ADR-0006](../../decisions/0006-data-sourcing-policy.md).**
 
-- Price index: marked "All rights reserved", with no reuse terms on the
-  page.
-- Registry: says its list "cannot be used as a reference for any purpose".
+- Public pages, no login. `robots.txt` allows the price index on
+  `e.dra.gov.pk` and the registry search on `eapp.dra.gov.pk`; it blocks
+  only admin and system folders.
+- The registry calls itself an "expanded provisional list" that may contain
+  "errors or omissions", and says it "cannot be used as a reference for any
+  purpose". Check its values carefully before verifying.
+- The price index has a general "All rights reserved" line.
+- Permission: not required by ADR-0006.
 - Checked: 2026-12-22
-
-When DRAP gives permission, record its basis, evidence, scope and date
-here, as [ADR-0006](../../decisions/0006-data-sourcing-policy.md) requires.
 
 ## PharmaPrice Index
 

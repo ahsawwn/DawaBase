@@ -60,6 +60,24 @@ pnpm --filter api run import prisma/import/demo.csv --dry-run --diff
 | `sourceRecordId` | Source's own identifier for this record, if any              |
 | `sourceUrl`      | Must start with `https://` when present                      |
 
+### Absent or empty
+
+For `sourceCode`, `sourceRecordId` and `sourceUrl`, leaving out the column
+is different from leaving it empty:
+
+| In the file | Effect on an existing record |
+|-------------|------------------------------|
+| No such column in the header | Kept as is |
+| Column present, value empty | Cleared |
+| Column present, with a value | Set to that value |
+
+For `category`, `packSize`, `pricePkr` and `description`, an absent column
+and an empty value both clear the stored value.
+
+If a file updates other fields but has no `sourceCode` column, the new
+values stay credited to the old source. Always include `sourceCode` when
+importing real data.
+
 ## Deduplication
 
 The uniqueness key is `(name, manufacturer, strength, dosageForm)` — the
@@ -84,6 +102,10 @@ Per-row errors are collected into `ImportBatch.errorLog` as an array;
 the batch continues processing remaining rows. Final `ImportBatch.status`:
 
 Row numbers in the log are line numbers in the file.
+
+The log is public through `GET /v1/imports/:id`, so an unexpected database
+error is stored as a short general message. The full error is printed only
+in the console of whoever runs the import.
 
 - `SUCCEEDED` — zero errors.
 - `PARTIAL` — some rows errored, some succeeded.

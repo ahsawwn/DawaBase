@@ -1,12 +1,14 @@
 # manufacturer-gsk-pk: GSK Pakistan
 
-## Permission
+## Source check
 
-**None recorded. Don't import from this source yet.**
+**Approved under [ADR-0006](../../decisions/0006-data-sourcing-policy.md)**,
+for facts only.
 
+- Public page, no login. `robots.txt` allows everything.
 - The [terms of use](https://pk.gsk.com/en-pk/terms-of-use/) allow copying
-  only for "personal and non-commercial use". DawaBase needs GSK's written
-  consent.
+  only for "personal and non-commercial use". We rely on ADR-0006's view
+  that product facts aren't covered; remove the data at once if GSK asks.
 - Checked: 2026-12-22
 
 ## Products A-Z
