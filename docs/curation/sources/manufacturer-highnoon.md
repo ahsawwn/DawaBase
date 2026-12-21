@@ -44,10 +44,11 @@ pages use the same layout.
 
 ## Imports
 
-| Batch | File | Rows | Verified |
-|-------|------|------|----------|
-| 1, 2026-12-22 | `apps/api/prisma/import/real-highnoon-001.csv` | 20 created | Axesom 20 mg, Nebix 5 mg |
+| Batch | Database | File | Rows | Verified |
+|-------|----------|------|------|----------|
+| 1, 2026-12-22 | Local development | `apps/api/prisma/import/real-highnoon-001.csv` | 20 created | Axesom 20 mg, Nebix 5 mg |
+| 1, 2026-12-22 | Production (Render), import batches #1 and #2 | `apps/api/prisma/import/real-highnoon-001.csv` | 20 created; re-import 20 skipped | None yet |
 
-Batch 1 was imported into a local development database only. Import it on
-each other database with the same file, then verify rows there: batch and
-medicine IDs differ between databases.
+Batch and medicine IDs differ between databases, so import the same file on
+each database and verify rows there. Verification on one database does not
+carry over to another.
