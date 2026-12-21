@@ -1,16 +1,17 @@
 # drap: Drug Regulatory Authority of Pakistan
 
-## Permission
+## Basis for reuse
 
-**None recorded. Don't import from this source yet.**
+**Needs written consent. Don't import from this source yet.**
 
-- Price index: marked "All rights reserved", with no reuse terms on the
-  page.
 - Registry: says its list "cannot be used as a reference for any purpose".
+- Price index: has only a general "All rights reserved" line, but it is
+  DRAP's data too, so wait for DRAP's answer on both.
+- Consent: none yet
 - Checked: 2026-12-22
 
-When DRAP gives permission, record its basis, evidence, scope and date
-here, as [ADR-0006](../../decisions/0006-data-sourcing-policy.md) requires.
+When DRAP gives consent, record the details here, as
+[ADR-0006](../../decisions/0006-data-sourcing-policy.md) requires.
 
 ## PharmaPrice Index
 

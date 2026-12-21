@@ -11,13 +11,14 @@ medicines are worth more than hundreds of doubtful ones.
 The source needs both of these before you collect anything:
 
 - An entry in the registry (`GET /v1/sources`).
-- A recorded permission to republish, in `sources/<source-code>.md`.
+- A recorded basis for reuse, in `sources/<source-code>.md`. If the source
+  restricts reuse, that means its written consent.
 
-| Source | Permission | Guide |
-|--------|------------|-------|
-| `drap` | None yet | [drap.md](sources/drap.md) |
-| `manufacturer-gsk-pk` | None; terms limit reuse | [manufacturer-gsk-pk.md](sources/manufacturer-gsk-pk.md) |
-| `manufacturer-highnoon` | None; no terms found | [manufacturer-highnoon.md](sources/manufacturer-highnoon.md) |
+| Source | Can we import? | Guide |
+|--------|----------------|-------|
+| `manufacturer-highnoon` | Basic facts only | [manufacturer-highnoon.md](sources/manufacturer-highnoon.md) |
+| `drap` | Not without consent | [drap.md](sources/drap.md) |
+| `manufacturer-gsk-pk` | Not without consent | [manufacturer-gsk-pk.md](sources/manufacturer-gsk-pk.md) |
 
 The other registered sources have no guide:
 

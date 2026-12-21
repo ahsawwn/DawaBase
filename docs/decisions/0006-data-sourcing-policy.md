@@ -8,7 +8,7 @@ use, or what happens when they disagree.
 
 DawaBase republishes its data through an open API that anyone can use,
 including commercially. A source being official and public therefore isn't
-enough: we also need the right to republish what we take from it.
+enough: we also need a clear basis for republishing what we take from it.
 
 A review on 2026-12-22 found that the GSK, Pfizer and Abbott Pakistan
 sites limit reuse in their terms, mostly to personal or non-commercial
@@ -17,7 +17,8 @@ registry says its list "cannot be used as a reference for any purpose".
 
 ## Decision
 
-A source must be both trusted and permitted before its data is imported.
+A source must be trusted, and have a recorded basis for reuse, before its
+data is imported.
 
 ### Trusted sources
 
@@ -32,24 +33,38 @@ A source is trusted when the data is published by one of:
 No other `licenseType` is accepted. Forums, social media, retail
 pharmacies and third-party medicine databases are not trusted sources.
 
-### Permission to republish
+### Basis for reuse
 
 `licenseType` and `isTrusted` describe who published the data. Neither
-means we may republish it. Permission is recorded separately, in
-`docs/curation/sources/<source-code>.md`, before the first import:
+means we may republish it. That depends on what the source says:
 
-- **Basis:** published terms that allow republishing, or written consent
-  from the publisher.
-- **Evidence:** a link to the terms, or who gave consent and when.
-- **Scope:** the fields covered, and any conditions such as attribution.
-- **Date checked.**
+| The source | What we may import |
+|------------|--------------------|
+| Allows republishing, in its terms or by written consent | What the permission covers |
+| Has no terms or notice restricting reuse of its data | Basic facts only, without asking first |
+| Has terms or a notice restricting reuse | Nothing, until it gives written consent |
 
-The permission must cover republishing through an open API, including
-commercial use by API users. If the terms are missing, unclear or can't be
-read, the source is treated as not permitted.
+A general copyright line such as "All rights reserved" doesn't count as a
+restriction here. Terms that we can't read do.
 
-As of 2026-12-22, no source in the registry has a recorded permission, so
-no real data may be imported yet.
+**Basic facts** are the brand name, generic name, manufacturer, dosage
+form, strength, pack size, price and product code. Never copy
+descriptions, images, leaflets or other wording. Take only the records we
+need, and link each one to its page.
+
+Record the basis in `docs/curation/sources/<source-code>.md` before the
+first import: which row above applies, a link to the terms or details of
+the consent, any conditions, and the date checked. When importing without
+consent, also tell the publisher and offer to correct or remove entries.
+
+This is a project policy, not legal advice. It rests on the view that basic
+product facts can be reused, which hasn't been confirmed by a lawyer.
+
+### Removal on request
+
+If a publisher asks us to remove its data, we do so promptly and without
+argument. We delete its records, including verified ones, stop importing
+from it, and note the request in its source guide.
 
 ### Imports
 
@@ -61,8 +76,18 @@ no real data may be imported yet.
 - A value the source doesn't show is left blank. Values are never guessed
   or filled in from another source.
 
-### Verification
+### Verification and what the API serves
 
+- **Imported data is live immediately.** The API serves unverified records
+  as well as verified ones. `verified` is a signal, not a gate:
+  - `verified: false` means imported or sample data that no curator has
+    checked.
+  - `verified: true` means a curator compared the record with its source.
+- Every full medicine record includes `verified`, and `GET /v1/stats`
+  reports both totals. Consumers that need checked data only should use
+  `GET /v1/medicines?verified=true`.
+- `GET /v1/search`, and the short medicine lists on generics, categories and
+  manufacturers, don't include `verified` yet. They should.
 - Only a human curator sets `verified = true`. The import pipeline never
   does.
 - A curator may verify a whole batch, but must give the reason and what was
@@ -90,12 +115,17 @@ batch status.
 
 ## Consequences
 
-- The dataset grows more slowly, because permission can take time to get.
-- Every imported source has a documented right to be republished, which
-  protects DawaBase and the people who build on it.
-- Permission is enforced by review, not by code: the importer accepts any
-  `sourceCode` in the registry.
+- We can start with sources that don't restrict reuse, while asking the
+  others for consent.
+- Importing without consent carries some risk: a publisher may object, and
+  its records would then have to be removed.
+- The basis for reuse is enforced by review, not by code: the importer
+  accepts any `sourceCode` in the registry.
+- Consumers who ignore `verified` will use unchecked data. Serving only
+  verified records would be safer, but would leave the API almost empty
+  until curators catch up. A stricter verified-only mode can be considered
+  in a later phase.
 - Verified prices go out of date unless curators revisit them, since
   imports never touch them.
-- If a publisher withdraws permission, its records can be found by
-  `sourceId` and removed.
+- Records to remove can be found by `sourceId`, as long as it is kept
+  accurate.

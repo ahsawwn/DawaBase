@@ -1,12 +1,14 @@
 # manufacturer-highnoon: Highnoon Laboratories
 
-## Permission
+## Basis for reuse
 
-**None recorded. Don't import from this source yet.**
+**Basic facts only, without prior consent.** No terms or notice restricting
+reuse were found on the site, only a general "All Rights Reserved" line.
 
-- The site is marked "All Rights Reserved", and no terms of use were found.
-  DawaBase needs Highnoon's written consent.
-- Checked: 2026-12-22
+- Don't copy descriptions, images or leaflets.
+- Tell Highnoon when importing, and remove entries if it asks.
+- Consent: none yet
+- Checked: 2026-12-22. Check again for terms of use before each import.
 
 ## Product pages
 

@@ -1,6 +1,6 @@
 # Source URL:
 # Date accessed (YYYY-MM-DD):
-# Permission recorded in: docs/curation/sources/<source-code>.md
+# Basis for reuse recorded in: docs/curation/sources/<source-code>.md
 # Fields visible on the page:
 # Fields left blank, and why:
 # sourceUrl points to (product page / list page / homepage):
@@ -21,6 +21,6 @@
 #   category        Therapeutic category, e.g. Analgesic
 #   packSize        e.g. 10 tablets
 #   pricePkr        Digits only, e.g. 1686.52
-#   description     Free text; use double quotes if it contains a comma
+#   description     Our own words, never copied; use double quotes if it contains a comma
 #   sourceRecordId  The source's own product code
 name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,description,sourceCode,sourceRecordId,sourceUrl

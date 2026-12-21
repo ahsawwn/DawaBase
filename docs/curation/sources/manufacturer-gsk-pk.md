@@ -1,12 +1,13 @@
 # manufacturer-gsk-pk: GSK Pakistan
 
-## Permission
+## Basis for reuse
 
-**None recorded. Don't import from this source yet.**
+**Needs written consent. Don't import from this source yet.**
 
 - The [terms of use](https://pk.gsk.com/en-pk/terms-of-use/) allow copying
   only for "personal and non-commercial use". DawaBase needs GSK's written
   consent.
+- Consent: none yet
 - Checked: 2026-12-22
 
 ## Products A-Z
