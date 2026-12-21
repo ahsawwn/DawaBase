@@ -3,10 +3,10 @@
 // "E2E Test *" fixtures — they never touch the Phase 1 seed medicines
 // or the Phase 3 demo dataset, so they're safe to run alongside
 // app.e2e-spec.ts against the same database.
-import { randomUUID } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -15,6 +15,11 @@ import { ImportService } from '../src/import/import.service';
 const MANUFACTURER = 'E2E Test Manufacturer';
 const GENERIC = 'E2E Test Generic';
 const SOURCE_CODE = 'e2e-test-source';
+const OTHER_SOURCE_CODE = 'e2e-test-source-2';
+const HEADER = 'name,generic,manufacturer,dosageForm,strength,pricePkr,sourceCode';
+const API_ROOT = join(__dirname, '..');
+
+jest.setTimeout(30_000); // several tests spawn the CLI
 
 describe('Import pipeline (e2e)', () => {
   let prisma: PrismaService;
@@ -25,6 +30,30 @@ describe('Import pipeline (e2e)', () => {
     const filePath = join(tmpDir, name);
     writeFileSync(filePath, content, 'utf-8');
     return filePath;
+  }
+
+  /** Runs the real CLI, as `pnpm --filter api run import` does. */
+  function runCli(...args: string[]) {
+    const result = spawnSync(
+      process.execPath,
+      [require.resolve('tsx/cli'), 'scripts/import.ts', ...args],
+      { cwd: API_ROOT, encoding: 'utf-8' },
+    );
+    return { code: result.status, stdout: result.stdout, stderr: result.stderr };
+  }
+
+  function row(name: string, price: string, source = SOURCE_CODE): string {
+    return `${name},${GENERIC},${MANUFACTURER},TABLET,1 mg,${price},${source}`;
+  }
+
+  /** Batches from this run. Matches on the directory name, because the
+   * backslashes in a full Windows path act as escapes in a LIKE filter. */
+  function ownBatches() {
+    return { filename: { contains: basename(tmpDir) } };
+  }
+
+  function countOwnBatches(): Promise<number> {
+    return prisma.importBatch.count({ where: ownBatches() });
   }
 
   beforeAll(async () => {
@@ -41,6 +70,11 @@ describe('Import pipeline (e2e)', () => {
       update: {},
       create: { code: SOURCE_CODE, name: 'E2E Test Source', isTrusted: true },
     });
+    await prisma.dataSource.upsert({
+      where: { code: OTHER_SOURCE_CODE },
+      update: {},
+      create: { code: OTHER_SOURCE_CODE, name: 'E2E Test Source 2', isTrusted: true },
+    });
   });
 
   afterAll(async () => {
@@ -50,7 +84,10 @@ describe('Import pipeline (e2e)', () => {
       await prisma.manufacturer.delete({ where: { id: manufacturer.id } });
     }
     await prisma.generic.deleteMany({ where: { name: GENERIC } });
-    await prisma.dataSource.deleteMany({ where: { code: SOURCE_CODE } });
+    await prisma.importBatch.deleteMany({ where: ownBatches() });
+    await prisma.dataSource.deleteMany({
+      where: { code: { in: [SOURCE_CODE, OTHER_SOURCE_CODE] } },
+    });
     rmSync(tmpDir, { recursive: true, force: true });
     await prisma.$disconnect();
   });
@@ -205,5 +242,208 @@ describe('Import pipeline (e2e)', () => {
     expect(result.errors[0]).toMatchObject({ name: 'E2E Iota' });
     expect(result.errors[0].error).toMatch(/sourceCode/);
     expect(result.status).toBe('PARTIAL');
+  });
+
+  it('--dry-run prints the plan and writes nothing, not even an ImportBatch', async () => {
+    const csv = writeCsv(
+      'dry-run.csv',
+      [HEADER, row('E2E Dry', '10.00'), row('E2E Dry Bad', 'abc')].join('\n'),
+    );
+    const batchesBefore = await countOwnBatches();
+    expect(batchesBefore).toBeGreaterThan(0); // the filter does match this run
+
+    const { code, stdout } = runCli(csv, '--dry-run');
+
+    expect(code).toBe(0);
+    expect(stdout).toContain(
+      'Dry run: 1 created, 0 updated, 0 skipped, 0 skipped_verified, 1 errors',
+    );
+    expect(stdout).toContain('row 3 (E2E Dry Bad): invalid pricePkr: abc');
+    expect(stdout).toContain('Nothing was written');
+    expect(await countOwnBatches()).toBe(batchesBefore);
+    expect(await prisma.medicine.count({ where: { name: { startsWith: 'E2E Dry' } } })).toBe(0);
+  });
+
+  it('--dry-run --diff predicts exactly what the real import then does', async () => {
+    await importService.importFile(
+      writeCsv(
+        'diff-setup.csv',
+        [HEADER, row('E2E Diff A', '10'), row('E2E Diff B', '20'), row('E2E Diff C', '30')].join('\n'),
+      ),
+    );
+    await prisma.medicine.updateMany({ where: { name: 'E2E Diff C' }, data: { verified: true } });
+
+    const csv = writeCsv(
+      'diff.csv',
+      [
+        HEADER,
+        row('E2E Diff A', '10'),
+        row('E2E Diff B', '25'),
+        row('E2E Diff C', '99'),
+        row('E2E Diff D', '40'),
+        row('E2E Diff D', '40'), // duplicate within the file
+        row('E2E Diff D', '45'), // conflicting duplicate
+        row('E2E Diff E', 'abc'),
+      ].join('\n'),
+    );
+    const rowLines = (out: string) => out.split(/\r?\n/).filter((l) => /^  row \d+ /.test(l));
+
+    const dry = rowLines(runCli(csv, '--dry-run', '--diff').stdout);
+    const real = rowLines(runCli(csv, '--diff').stdout);
+
+    expect(dry.map((l) => l.trim().split(/\s+/)[2])).toEqual([
+      'skip',
+      'update',
+      'skip-verified',
+      'create',
+      'skip',
+      'update',
+      'error',
+    ]);
+    expect(dry[1]).toContain('pricePkr: 20 -> 25');
+    expect(real).toEqual(dry);
+
+    const stored = await prisma.medicine.findMany({
+      where: { name: { startsWith: 'E2E Diff' } },
+      orderBy: { name: 'asc' },
+    });
+    expect(stored.map((m) => [m.name, Number(m.pricePkr)])).toEqual([
+      ['E2E Diff A', 10],
+      ['E2E Diff B', 25],
+      ['E2E Diff C', 30],
+      ['E2E Diff D', 45],
+    ]);
+  });
+
+  it('--strict rolls back the whole batch on the first error', async () => {
+    const setup = writeCsv('strict-setup.csv', [HEADER, row('E2E Keep', '10')].join('\n'));
+    await importService.importFile(setup);
+
+    const newGeneric = `${GENERIC} Strict`;
+    const csv = writeCsv(
+      'strict.csv',
+      [
+        HEADER,
+        row('E2E Keep', '777'),
+        `E2E Strict New,${newGeneric},${MANUFACTURER},TABLET,1 mg,10,${SOURCE_CODE}`,
+        row('E2E Strict Bad', 'abc'),
+        row('E2E Strict Later', '10'),
+      ].join('\n'),
+    );
+
+    const { code, stdout } = runCli(csv, '--strict');
+
+    expect(code).toBe(1);
+    expect(stdout).toContain('0 rows changed');
+    expect(await prisma.medicine.count({ where: { name: { startsWith: 'E2E Strict' } } })).toBe(0);
+    expect(await prisma.generic.count({ where: { name: newGeneric } })).toBe(0);
+    const kept = await prisma.medicine.findFirst({ where: { name: 'E2E Keep' } });
+    expect(Number(kept!.pricePkr)).toBe(10);
+
+    // The failed attempt itself stays in the audit log.
+    const batch = await prisma.importBatch.findFirst({ where: { filename: csv } });
+    expect(batch).toMatchObject({
+      status: 'FAILED',
+      recordsRead: 4,
+      recordsCreated: 0,
+      recordsUpdated: 0,
+      errorLog: [{ row: 4, name: 'E2E Strict Bad', error: 'invalid pricePkr: abc' }],
+    });
+  });
+
+  it('--strict commits when every row is valid', async () => {
+    const csv = writeCsv('strict-ok.csv', [HEADER, row('E2E Valid', '10')].join('\n'));
+    const result = await importService.importFile(csv, { strict: true });
+    expect(result).toMatchObject({ status: 'SUCCEEDED', aborted: false, recordsCreated: 1 });
+    expect(await prisma.medicine.count({ where: { name: 'E2E Valid' } })).toBe(1);
+  });
+
+  it('--batch-name persists to ImportBatch.label; a plain import has none', async () => {
+    const csv = writeCsv('label.csv', [HEADER, row('E2E Label', '10')].join('\n'));
+    expect(runCli(csv, '--batch-name', 'e2e label').code).toBe(0);
+    expect(runCli(csv).code).toBe(0);
+
+    const batches = await prisma.importBatch.findMany({
+      where: { filename: csv },
+      orderBy: { id: 'asc' },
+    });
+    expect(batches.map((b) => b.label)).toEqual(['e2e label', null]);
+  });
+
+  it('rejects an unknown flag without importing', async () => {
+    const csv = writeCsv('typo.csv', [HEADER, row('E2E Typo', '10')].join('\n'));
+    const { code, stderr } = runCli(csv, '--dryrun');
+    expect(code).toBe(1);
+    expect(stderr).toContain('--dryrun');
+    expect(await prisma.medicine.count({ where: { name: 'E2E Typo' } })).toBe(0);
+  });
+
+  it('accepts a BOM and comment lines, keeps "#" in URLs, reports file line numbers', async () => {
+    const csv = writeCsv(
+      'comments.csv',
+      [
+        '\ufeff# Source: "somewhere", accessed today',
+        '# second comment',
+        `${HEADER},sourceUrl`,
+        `${row('E2E Comment', '10')},https://example.com/p#tab`,
+        `${row('E2E Comment Bad', 'abc')},`,
+      ].join('\n'),
+    );
+    const result = await importService.importFile(csv);
+    expect(result).toMatchObject({ recordsRead: 2, recordsCreated: 1 });
+    expect(result.errors[0].row).toBe(5);
+    const medicine = await prisma.medicine.findFirst({ where: { name: 'E2E Comment' } });
+    expect(medicine!.sourceUrl).toBe('https://example.com/p#tab');
+  });
+
+  it('records the batch source only when all rows share one', async () => {
+    const source = await prisma.dataSource.findUnique({ where: { code: SOURCE_CODE } });
+    const single = await importService.importFile(
+      writeCsv('one-source.csv', [HEADER, row('E2E Src A', '10')].join('\n')),
+    );
+    const mixed = await importService.importFile(
+      writeCsv(
+        'two-sources.csv',
+        [HEADER, row('E2E Src B', '10'), row('E2E Src C', '10', OTHER_SOURCE_CODE)].join('\n'),
+      ),
+    );
+    const sourceOf = async (id: number) =>
+      (await prisma.importBatch.findUnique({ where: { id } }))!.sourceId;
+    expect(await sourceOf(single.batchId)).toBe(source!.id);
+    expect(await sourceOf(mixed.batchId)).toBeNull();
+  });
+
+  it('logs a warning when a different source disagrees', async () => {
+    await importService.importFile(
+      writeCsv(
+        'dispute-1.csv',
+        [HEADER, row('E2E Dispute', '10'), row('E2E Dispute V', '10')].join('\n'),
+      ),
+    );
+    await prisma.medicine.updateMany({
+      where: { name: 'E2E Dispute V' },
+      data: { verified: true },
+    });
+
+    const result = await importService.importFile(
+      writeCsv(
+        'dispute-2.csv',
+        [
+          HEADER,
+          row('E2E Dispute', '12', OTHER_SOURCE_CODE),
+          row('E2E Dispute V', '12', OTHER_SOURCE_CODE),
+        ].join('\n'),
+      ),
+    );
+
+    expect(result).toMatchObject({ status: 'SUCCEEDED', recordsUpdated: 1, recordsVerified: 1 });
+    const batch = await prisma.importBatch.findUnique({ where: { id: result.batchId } });
+    expect(batch!.errorLog).toEqual([
+      expect.objectContaining({ row: 2, warning: expect.stringContaining('the newer import won') }),
+      expect.objectContaining({
+        row: 3,
+        warning: expect.stringContaining('kept the verified record'),
+      }),
+    ]);
   });
 });

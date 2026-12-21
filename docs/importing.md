@@ -7,7 +7,25 @@ through the CSV import pipeline described here.
 Run an import with:
 
 ```
-pnpm --filter api import <path-to-csv>
+pnpm --filter api run import <path-to-csv>
+```
+
+The `run` is required: without it, pnpm runs its own `import` command. The
+path is relative to `apps/api`, e.g. `prisma/import/demo.csv`.
+
+## Options
+
+| Option | Effect |
+|--------|--------|
+| `--dry-run` | Prints what would happen. Writes nothing, not even an `ImportBatch`. |
+| `--diff` | Prints the outcome of every row: `create`, `update`, `skip`, `skip-verified` or `error`. **Still imports** unless combined with `--dry-run`. |
+| `--strict` | The first error rolls back the whole import. The attempt is still logged as a `FAILED` batch. |
+| `--batch-name "<label>"` | Stores a label on the `ImportBatch`. |
+
+Preview a file before importing it:
+
+```
+pnpm --filter api run import prisma/import/demo.csv --dry-run --diff
 ```
 
 ## File format
@@ -15,6 +33,8 @@ pnpm --filter api import <path-to-csv>
 - UTF-8 CSV, comma-separated, quoted only where a value needs it
   (contains a comma, quote, or newline).
 - First row is the header row.
+- Lines starting with `#` are comments, and may come before the header.
+  A `#` elsewhere in a line is ordinary text.
 
 ## Columns
 
@@ -63,9 +83,22 @@ database state: no duplicate rows, no phantom updates.
 Per-row errors are collected into `ImportBatch.errorLog` as an array;
 the batch continues processing remaining rows. Final `ImportBatch.status`:
 
+Row numbers in the log are line numbers in the file.
+
 - `SUCCEEDED` — zero errors.
 - `PARTIAL` — some rows errored, some succeeded.
-- `FAILED` — every row errored, or the file could not be parsed at all.
+- `FAILED` — every row errored, or a `--strict` import was rolled back.
+
+A file that can't be read or parsed stops the import before a batch is
+created.
+
+`errorLog` also holds warnings, which have a `warning` field instead of
+`error` and don't affect the status. One is logged when a row disagrees
+with a record from a different source: the newer import wins, unless the
+record is verified, in which case it is kept.
+
+`ImportBatch.sourceId` is set when every valid row has the same
+`sourceCode`, and left empty otherwise.
 
 ## Example CSV
 
