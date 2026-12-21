@@ -73,9 +73,10 @@ no real data may be imported yet.
 ### Updates
 
 Prices change, so a source can be re-imported monthly with fresh data.
-Only unverified records are updated. An empty or missing optional column
-clears the stored `category`, `packSize`, `pricePkr`, `description` or
-`sourceRecordId`, so each file must be complete.
+Only unverified records are updated. Each file must be complete, including
+the source columns: an empty or missing `category`, `packSize`, `pricePkr`
+or `description` clears the stored value, and without a `sourceCode` column
+new values stay credited to the old source.
 
 ### When sources disagree
 

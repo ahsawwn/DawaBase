@@ -87,13 +87,21 @@ interface MedicineState {
   sourceRecordId: string | null;
 }
 
+/** Provenance fields are undefined when the file has no such column, which
+ * means "leave as is". An empty value is null, which means "clear". */
+type ProvenanceField = 'sourceCode' | 'sourceUrl' | 'sourceRecordId';
+type IncomingState = Omit<MedicineState, ProvenanceField> & {
+  [F in ProvenanceField]: string | null | undefined;
+};
+
 interface ParsedRow {
   name: string;
   manufacturer: string;
   strength: string;
   dosageForm: DosageForm;
-  sourceId: number | null;
-  state: MedicineState;
+  /** Undefined when the file has no sourceCode column. */
+  sourceId: number | null | undefined;
+  state: IncomingState;
 }
 
 interface StoredMedicine {
@@ -107,6 +115,8 @@ interface RowPlan {
   parsed: ParsedRow;
   status: Exclude<ImportRowStatus, 'error'>;
   existing: StoredMedicine | null;
+  /** The record once this row is applied. */
+  after: MedicineState;
   changes: string[];
   warning?: string;
 }
@@ -136,6 +146,18 @@ const STRICT_TRANSACTION_TIMEOUT_MS = 10 * 60_000;
 
 class StrictAbort extends Error {}
 
+/** Undefined when the column is absent, null when the value is empty. */
+function provenanceValue(value: string | undefined): string | null | undefined {
+  return value === undefined ? undefined : value.trim() || null;
+}
+
+function keepIfAbsent(
+  incoming: string | null | undefined,
+  stored: string | null | undefined,
+): string | null {
+  return incoming === undefined ? (stored ?? null) : incoming;
+}
+
 function samePrice(a: string | null, b: string | null): boolean {
   if (a === null || b === null) return a === b;
   return Number(a) === Number(b);
@@ -153,7 +175,7 @@ class ImportRun {
 
   record(row: number, plan: RowPlan): void {
     const { name } = plan.parsed;
-    this.sourceIds.add(plan.parsed.sourceId);
+    this.sourceIds.add(plan.parsed.sourceId ?? null);
     this.rows.push({
       row,
       name,
@@ -305,7 +327,7 @@ export class ImportService {
         const id = options.write ? await this.applyRow(db, plan) : (existing?.id ?? null);
 
         if (plan.status === 'create' || plan.status === 'update') {
-          seen.set(key, { id, verified: false, state: this.resultingState(plan) });
+          seen.set(key, { id, verified: false, state: plan.after });
         }
         run.record(line, plan);
       } catch (e) {
@@ -337,13 +359,13 @@ export class ImportService {
       throw new RowValidationError(`invalid dosageForm: ${row.dosageForm}`);
     }
 
-    const sourceUrl = row.sourceUrl?.trim() || null;
+    const sourceUrl = provenanceValue(row.sourceUrl);
     if (sourceUrl && !sourceUrl.startsWith('https://')) {
       throw new RowValidationError(`sourceUrl must start with https://: ${sourceUrl}`);
     }
 
-    let sourceId: number | null = null;
-    const sourceCode = row.sourceCode?.trim() || null;
+    const sourceCode = provenanceValue(row.sourceCode);
+    let sourceId: number | null | undefined = sourceCode === undefined ? undefined : null;
     if (sourceCode) {
       const source = await db.dataSource.findUnique({ where: { code: sourceCode } });
       if (!source) {
@@ -371,7 +393,7 @@ export class ImportService {
         pricePkr,
         sourceCode,
         sourceUrl,
-        sourceRecordId: row.sourceRecordId?.trim() || null,
+        sourceRecordId: provenanceValue(row.sourceRecordId),
       },
     };
   }
@@ -404,10 +426,15 @@ export class ImportService {
   }
 
   private planRow(parsed: ParsedRow, existing: StoredMedicine | null): RowPlan {
-    if (!existing) return { parsed, existing, status: 'create', changes: [] };
+    const before = existing?.state;
+    const after: MedicineState = {
+      ...parsed.state,
+      sourceCode: keepIfAbsent(parsed.state.sourceCode, before?.sourceCode),
+      sourceUrl: keepIfAbsent(parsed.state.sourceUrl, before?.sourceUrl),
+      sourceRecordId: keepIfAbsent(parsed.state.sourceRecordId, before?.sourceRecordId),
+    };
+    if (!existing || !before) return { parsed, existing, after, status: 'create', changes: [] };
 
-    const before = existing.state;
-    const after = parsed.state;
     const changedFields = STATE_FIELDS.filter((field) =>
       field === 'pricePkr'
         ? !samePrice(before.pricePkr, after.pricePkr)
@@ -429,24 +456,13 @@ export class ImportService {
           (existing.verified ? 'kept the verified record' : 'the newer import won')
         : undefined;
 
-    return { parsed, existing, status, changes, warning };
-  }
-
-  /** State after the row is applied. An update without a sourceCode or
-   * sourceUrl leaves the stored value in place. */
-  private resultingState({ parsed, existing }: RowPlan): MedicineState {
-    return {
-      ...parsed.state,
-      sourceCode: parsed.state.sourceCode ?? existing?.state.sourceCode ?? null,
-      sourceUrl: parsed.state.sourceUrl ?? existing?.state.sourceUrl ?? null,
-    };
+    return { parsed, existing, after, status, changes, warning };
   }
 
   private async applyRow(db: Db, plan: RowPlan): Promise<number | null> {
-    const { parsed, existing } = plan;
+    const { parsed, existing, after: state } = plan;
     if (plan.status !== 'create' && plan.status !== 'update') return existing?.id ?? null;
 
-    const { state } = parsed;
     const generic = await db.generic.upsert({
       where: { name: state.generic },
       update: {},
@@ -466,8 +482,8 @@ export class ImportService {
       packSize: state.packSize,
       description: state.description,
       pricePkr: state.pricePkr,
-      sourceId: parsed.sourceId ?? undefined,
-      sourceUrl: state.sourceUrl ?? undefined,
+      sourceId: parsed.sourceId, // undefined leaves it unchanged
+      sourceUrl: state.sourceUrl,
       sourceRecordId: state.sourceRecordId,
       lastSyncedAt: new Date(),
     };

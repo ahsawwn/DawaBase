@@ -450,6 +450,66 @@ describe('Import pipeline (e2e)', () => {
     ]);
   });
 
+  describe('sourceCode on an existing sourced record', () => {
+    const name = 'E2E Provenance';
+    const URL_A = 'https://example.com/a';
+    const base = 'name,generic,manufacturer,dosageForm,strength,pricePkr';
+    const values = (price: string) => `${name},${GENERIC},${MANUFACTURER},TABLET,1 mg,${price}`;
+    const stored = () =>
+      prisma.medicine.findFirst({ where: { name }, include: { source: true } });
+    const importLines = (file: string, ...lines: string[]) =>
+      importService.importFile(writeCsv(file, lines.join('\n')));
+
+    beforeEach(async () => {
+      await prisma.medicine.deleteMany({ where: { name } });
+      await importLines(
+        'prov-setup.csv',
+        `${base},sourceCode,sourceRecordId,sourceUrl`,
+        `${values('10')},${SOURCE_CODE},R-1,${URL_A}`,
+      );
+    });
+
+    it('absent columns leave the source alone, and a re-import is skipped', async () => {
+      const update = await importLines('prov-absent.csv', base, values('20'));
+      expect(update.rows[0]).toMatchObject({ status: 'update', changes: ['pricePkr: 10 -> 20'] });
+      expect(await stored()).toMatchObject({
+        source: { code: SOURCE_CODE },
+        sourceUrl: URL_A,
+        sourceRecordId: 'R-1',
+      });
+
+      const again = await importLines('prov-absent.csv', base, values('20'));
+      expect(again).toMatchObject({ recordsUpdated: 0, recordsSkipped: 1 });
+    });
+
+    it('empty values clear the source, and a re-import is skipped', async () => {
+      const lines = [`${base},sourceCode,sourceRecordId,sourceUrl`, `${values('10')},,,`];
+      expect(await importLines('prov-empty.csv', ...lines)).toMatchObject({ recordsUpdated: 1 });
+      expect(await stored()).toMatchObject({
+        sourceId: null,
+        sourceUrl: null,
+        sourceRecordId: null,
+      });
+      expect(await importLines('prov-empty.csv', ...lines)).toMatchObject({ recordsSkipped: 1 });
+    });
+
+    it('a value sets the source', async () => {
+      const result = await importLines(
+        'prov-value.csv',
+        `${base},sourceCode`,
+        `${values('10')},${OTHER_SOURCE_CODE}`,
+      );
+      expect(result).toMatchObject({ recordsUpdated: 1 });
+      expect((await stored())!.source!.code).toBe(OTHER_SOURCE_CODE);
+    });
+
+    it('a new record without a sourceCode column has no source', async () => {
+      await prisma.medicine.deleteMany({ where: { name } });
+      await importLines('prov-new.csv', base, values('10'));
+      expect((await stored())!.sourceId).toBeNull();
+    });
+  });
+
   describe('error log contents', () => {
     let logged: jest.SpyInstance;
     beforeEach(() => {
