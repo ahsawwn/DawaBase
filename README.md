@@ -55,6 +55,16 @@ Windows Defender Firewall once.
 Plain HTTP is allowed only in Android debug builds and for local addresses on
 iOS; release builds need an HTTPS API.
 
+Release APK pointed at the live API (PowerShell, from `apps/mobile`):
+
+```powershell
+.\scripts\build-release.ps1 -ApiUrl https://dawabase-api-77zf.onrender.com
+# → build/app/outputs/flutter-apk/app-release.apk
+```
+
+The app waits up to 60 seconds for a response, so the first request after the
+free-tier API has been idle (a 30–60 second cold start) still succeeds.
+
 Checks and code generation:
 
 ```bash
