@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/browse/screens/browse_screen.dart';
+import '../features/generics/screens/generic_detail_screen.dart';
+import '../features/generics/screens/generics_list_screen.dart';
 import '../features/medicines/screens/medicine_detail_screen.dart';
 import '../features/medicines/screens/medicine_search_screen.dart';
 import 'main_shell.dart';
@@ -13,7 +15,11 @@ import 'main_shell.dart';
 /// - `/browse` → browse hub
 ///
 /// Detail screens, on the root navigator so they cover the bottom bar:
-/// - `/medicine/:id` → medicine detail (a non-numeric id redirects to `/`)
+/// - `/medicine/:id` → medicine detail
+/// - `/generics` → generic list; `/generics/:id` → generic detail
+///
+/// A non-numeric id in a detail route redirects to that resource's list
+/// (or to `/` for medicines).
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     routes: [
@@ -41,8 +47,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/medicine/:id',
-        redirect: (context, state) => _medicineId(state) == null ? '/' : null,
-        builder: (context, state) => MedicineDetailScreen(id: _medicineId(state)!),
+        redirect: (context, state) => _id(state) == null ? '/' : null,
+        builder: (context, state) => MedicineDetailScreen(id: _id(state)!),
+      ),
+      GoRoute(
+        path: '/generics',
+        builder: (context, state) => const GenericsListScreen(),
+      ),
+      GoRoute(
+        path: '/generics/:id',
+        redirect: (context, state) => _id(state) == null ? '/generics' : null,
+        builder: (context, state) => GenericDetailScreen(id: _id(state)!),
       ),
     ],
   );
@@ -50,4 +65,5 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-int? _medicineId(GoRouterState state) => int.tryParse(state.pathParameters['id'] ?? '');
+/// The numeric `:id` path parameter, or null when it isn't a number.
+int? _id(GoRouterState state) => int.tryParse(state.pathParameters['id'] ?? '');
