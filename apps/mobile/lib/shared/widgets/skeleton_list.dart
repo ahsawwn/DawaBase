@@ -35,12 +35,17 @@ class SkeletonList extends StatelessWidget {
 /// manufacturer details).
 class DetailSkeleton extends StatelessWidget {
   /// Header plus three content cards.
-  const DetailSkeleton.cards({super.key}) : _medicines = false;
+  ///
+  /// A [header] that is already known (the medicine's name and pills, from
+  /// the list card) replaces the skeleton title and pills, laid out exactly
+  /// where the loaded screen puts it, so nothing moves when the data lands.
+  const DetailSkeleton.cards({super.key, this.header}) : _medicines = false;
 
   /// Header plus a list of medicine cards.
-  const DetailSkeleton.medicines({super.key}) : _medicines = true;
+  const DetailSkeleton.medicines({super.key}) : _medicines = true, header = null;
 
   final bool _medicines;
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -48,27 +53,32 @@ class DetailSkeleton extends StatelessWidget {
       child: ListView(
         key: const Key('detail-skeleton'),
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(DawaSpacing.lg),
+        padding: header == null
+            ? const EdgeInsets.all(DawaSpacing.lg)
+            : const EdgeInsets.fromLTRB(DawaSpacing.lg, 0, DawaSpacing.lg, DawaSpacing.lg),
         children: [
-          const FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: 0.6,
-            child: SkeletonBox(height: 28, radius: DawaRadius.md),
-          ),
-          const SizedBox(height: DawaSpacing.md),
-          const Row(
-            children: [
-              SkeletonBox(width: 72, height: 28, radius: DawaRadius.pill),
-              SizedBox(width: DawaSpacing.sm),
-              SkeletonBox(width: 88, height: 28, radius: DawaRadius.pill),
-            ],
-          ),
+          if (header case final header?) ...[
+            header,
+            const SizedBox(height: DawaSpacing.xl),
+            const SkeletonBox(height: 48, radius: DawaRadius.lg),
+          ] else ...[
+            const FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: 0.6,
+              child: SkeletonBox(height: 28, radius: DawaRadius.md),
+            ),
+            const SizedBox(height: DawaSpacing.md),
+            const Row(
+              children: [
+                SkeletonBox(width: 72, height: 28, radius: DawaRadius.pill),
+                SizedBox(width: DawaSpacing.sm),
+                SkeletonBox(width: 88, height: 28, radius: DawaRadius.pill),
+              ],
+            ),
+          ],
           const SizedBox(height: DawaSpacing.xl),
           if (_medicines)
-            for (var i = 0; i < 4; i++) ...[
-              const MedicineSkeleton(),
-              const SizedBox(height: DawaSpacing.sm),
-            ]
+            for (var i = 0; i < 4; i++) ...[const MedicineSkeleton(), const SizedBox(height: DawaSpacing.sm)]
           else
             for (final h in const [160.0, 96.0, 128.0]) ...[
               SkeletonBox(height: h, radius: DawaRadius.lg),

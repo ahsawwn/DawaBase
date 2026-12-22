@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/design_tokens.dart';
 import '../../../shared/utils/dosage_form_format.dart';
 import '../models/medicine.dart';
+import '../models/medicine_preview.dart';
+import 'medicine_name_hero.dart';
 
 /// One medicine in the search results.
 class MedicineListTile extends StatelessWidget {
@@ -46,7 +48,10 @@ class MedicineCard extends StatelessWidget {
 
   void _open(BuildContext context) {
     HapticFeedback.lightImpact();
-    context.push('/medicine/$id');
+    context.push(
+      '/medicine/$id',
+      extra: MedicinePreview(id: id, name: name, strength: strength, dosageForm: dosageForm),
+    );
   }
 
   @override
@@ -67,12 +72,7 @@ class MedicineCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge,
-                    ),
+                    MedicineNameHero(id: id, name: name, maxLines: 1, style: theme.textTheme.titleLarge),
                     const SizedBox(height: DawaSpacing.xs),
                     Text(
                       '$strength \u00B7 ${humanDosageForm(dosageForm)}',

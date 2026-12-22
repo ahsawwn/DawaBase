@@ -9,6 +9,7 @@ import '../features/generics/screens/generic_detail_screen.dart';
 import '../features/generics/screens/generics_list_screen.dart';
 import '../features/manufacturers/screens/manufacturer_detail_screen.dart';
 import '../features/manufacturers/screens/manufacturers_list_screen.dart';
+import '../features/medicines/models/medicine_preview.dart';
 import '../features/medicines/screens/medicine_detail_screen.dart';
 import '../features/medicines/screens/medicine_search_screen.dart';
 import 'main_shell.dart';
@@ -55,8 +56,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/medicine/:id',
         redirect: (context, state) => _id(state) == null ? '/' : null,
-        pageBuilder: (context, state) =>
-            _page(state, MedicineDetailScreen(id: _id(state)!)),
+        pageBuilder: (context, state) {
+          final id = _id(state)!;
+          final extra = state.extra;
+          return _page(
+            state,
+            MedicineDetailScreen(
+              id: id,
+              preview: extra is MedicinePreview && extra.id == id ? extra : null,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/generics',

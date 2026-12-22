@@ -10,13 +10,19 @@ import '../../../shared/utils/dosage_form_format.dart';
 import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/skeleton_list.dart';
 import '../models/medicine.dart';
+import '../models/medicine_preview.dart';
+import '../widgets/medicine_name_hero.dart';
 import '../providers/medicines_providers.dart';
 
 /// Everything known about one medicine, with where the data came from.
 class MedicineDetailScreen extends ConsumerWidget {
-  const MedicineDetailScreen({super.key, required this.id});
+  const MedicineDetailScreen({super.key, required this.id, this.preview});
 
   final int id;
+
+  /// What the list card knew, if the screen was opened from one: drawn as
+  /// the header while the full record loads.
+  final MedicinePreview? preview;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,13 +30,45 @@ class MedicineDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(),
       body: medicine.when(
-        loading: () => const DetailSkeleton.cards(),
+        loading: () {
+          final p = preview;
+          if (p == null) return const DetailSkeleton.cards();
+          return DetailSkeleton.cards(
+            header: _Header(id: p.id, name: p.name, strength: p.strength, dosageForm: p.dosageForm),
+          );
+        },
         error: (error, _) => ErrorState(
           error: error,
           onRetry: () => ref.invalidate(medicineDetailProvider(id)),
         ),
         data: (m) => _MedicineDetails(medicine: m),
       ),
+    );
+  }
+}
+
+/// The name (the hero's landing spot) and the strength and form pills.
+class _Header extends StatelessWidget {
+  const _Header({required this.id, required this.name, required this.strength, required this.dosageForm});
+
+  final int id;
+  final String name;
+  final String strength;
+  final String dosageForm;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MedicineNameHero(id: id, name: name, style: Theme.of(context).textTheme.displaySmall),
+        const SizedBox(height: DawaSpacing.md),
+        Wrap(
+          spacing: DawaSpacing.sm,
+          runSpacing: DawaSpacing.sm,
+          children: [_Pill(strength), _Pill(humanDosageForm(dosageForm))],
+        ),
+      ],
     );
   }
 }
@@ -53,14 +91,7 @@ class _MedicineDetails extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, 0, DawaSpacing.lg, DawaSpacing.xxxl),
       children: [
-        // Header
-        Text(m.name, style: theme.textTheme.displaySmall),
-        const SizedBox(height: DawaSpacing.md),
-        Wrap(
-          spacing: DawaSpacing.sm,
-          runSpacing: DawaSpacing.sm,
-          children: [_Pill(m.strength), _Pill(humanDosageForm(m.dosageForm))],
-        ),
+        _Header(id: m.id, name: m.name, strength: m.strength, dosageForm: m.dosageForm),
         const SizedBox(height: DawaSpacing.xl),
         if (m.verified == true)
           _StatusBanner.verified(verifiedBy: m.verifiedBy, verifiedOn: formatDate(m.verifiedAt))
