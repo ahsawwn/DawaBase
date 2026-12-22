@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/browse/screens/browse_screen.dart';
 import '../features/categories/screens/categories_list_screen.dart';
@@ -8,6 +9,7 @@ import '../features/generics/screens/generic_detail_screen.dart';
 import '../features/generics/screens/generics_list_screen.dart';
 import '../features/manufacturers/screens/manufacturer_detail_screen.dart';
 import '../features/manufacturers/screens/manufacturers_list_screen.dart';
+import '../features/medicines/models/medicine_preview.dart';
 import '../features/medicines/screens/medicine_detail_screen.dart';
 import '../features/medicines/screens/medicine_search_screen.dart';
 import 'main_shell.dart';
@@ -54,40 +56,67 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/medicine/:id',
         redirect: (context, state) => _id(state) == null ? '/' : null,
-        builder: (context, state) => MedicineDetailScreen(id: _id(state)!),
+        pageBuilder: (context, state) {
+          final id = _id(state)!;
+          final extra = state.extra;
+          return _page(
+            state,
+            MedicineDetailScreen(
+              id: id,
+              preview: extra is MedicinePreview && extra.id == id ? extra : null,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/generics',
-        builder: (context, state) => const GenericsListScreen(),
+        pageBuilder: (context, state) =>
+            _page(state, const GenericsListScreen()),
       ),
       GoRoute(
         path: '/generics/:id',
         redirect: (context, state) => _id(state) == null ? '/generics' : null,
-        builder: (context, state) => GenericDetailScreen(id: _id(state)!),
+        pageBuilder: (context, state) =>
+            _page(state, GenericDetailScreen(id: _id(state)!)),
       ),
       GoRoute(
         path: '/categories',
-        builder: (context, state) => const CategoriesListScreen(),
+        pageBuilder: (context, state) =>
+            _page(state, const CategoriesListScreen()),
       ),
       GoRoute(
         path: '/categories/:id',
         redirect: (context, state) => _id(state) == null ? '/categories' : null,
-        builder: (context, state) => CategoryDetailScreen(id: _id(state)!),
+        pageBuilder: (context, state) =>
+            _page(state, CategoryDetailScreen(id: _id(state)!)),
       ),
       GoRoute(
         path: '/manufacturers',
-        builder: (context, state) => const ManufacturersListScreen(),
+        pageBuilder: (context, state) =>
+            _page(state, const ManufacturersListScreen()),
       ),
       GoRoute(
         path: '/manufacturers/:id',
-        redirect: (context, state) => _id(state) == null ? '/manufacturers' : null,
-        builder: (context, state) => ManufacturerDetailScreen(id: _id(state)!),
+        redirect: (context, state) =>
+            _id(state) == null ? '/manufacturers' : null,
+        pageBuilder: (context, state) =>
+            _page(state, ManufacturerDetailScreen(id: _id(state)!)),
       ),
     ],
   );
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// A detail screen as a [MaterialPage], so it animates in with the theme's
+/// page transition and can carry heroes.
+///
+/// go_router only builds animated pages when it finds Flutter's own
+/// `MaterialApp` above the router. The app uses material_ui's `MaterialApp`
+/// (ADR-0002), which it doesn't recognise, so without this every route fell
+/// back to a `NoTransitionPage` that appears instantly.
+Page<void> _page(GoRouterState state, Widget child) =>
+    MaterialPage<void>(key: state.pageKey, name: state.name, child: child);
 
 /// The numeric `:id` path parameter, or null when it isn't a number.
 int? _id(GoRouterState state) => int.tryParse(state.pathParameters['id'] ?? '');

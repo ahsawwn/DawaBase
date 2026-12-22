@@ -34,9 +34,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Highnoon Laboratories'), findsWidgets); // app bar and header
+    expect(find.text('Highnoon Laboratories'), findsOneWidget); // the header; the app bar has no title
     expect(find.text('Pakistan'), findsOneWidget);
-    expect(find.text('Products (2)'), findsOneWidget);
+    expect(find.text('PRODUCTS (2)'), findsOneWidget);
     expect(find.text('Axesom'), findsOneWidget);
     expect(find.text('20 mg · Capsule'), findsOneWidget);
     expect(find.text('Dlexet'), findsOneWidget);

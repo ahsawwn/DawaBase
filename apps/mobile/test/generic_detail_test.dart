@@ -34,13 +34,13 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Paracetamol'), findsWidgets); // app bar and header
+    expect(find.text('Paracetamol'), findsOneWidget); // the header; the app bar has no title
     expect(find.text('Analgesic and antipyretic'), findsOneWidget);
     expect(find.text('Panadol'), findsOneWidget);
     expect(find.text('Calpol'), findsOneWidget);
     expect(find.text('500 mg · Tablet'), findsOneWidget);
     expect(find.text('120 mg/5 ml · Syrup'), findsOneWidget);
-    expect(find.text('✓ Verified'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
   });
 
   testWidgets('shows the empty message when no medicine has the generic', (tester) async {
@@ -64,7 +64,9 @@ void main() {
       },
     );
     await pumpDetail(tester, repo);
-    expect(find.text('Could not reach the server.'), findsOneWidget);
+    // NETWORK errors get a friendly title and message, whatever the API sent.
+    expect(find.text("Can't connect"), findsOneWidget);
+    expect(find.text("Couldn't reach the server. Check your connection."), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
 
     fail = false;

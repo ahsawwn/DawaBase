@@ -6,6 +6,7 @@ import 'package:dawabase/features/manufacturers/models/manufacturer.dart';
 import 'package:dawabase/features/manufacturers/providers/manufacturers_providers.dart';
 import 'package:dawabase/features/medicines/providers/medicines_providers.dart';
 import 'package:dawabase/main.dart';
+import 'package:dawabase/shared/widgets/nav_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,9 +75,24 @@ void main() {
   testWidgets('the Browse tab shows the three entry points', (tester) async {
     await pumpApp(tester);
     await openBrowse(tester);
-    expect(find.widgetWithText(ListTile, 'Generics'), findsOneWidget);
-    expect(find.widgetWithText(ListTile, 'Categories'), findsOneWidget);
-    expect(find.widgetWithText(ListTile, 'Manufacturers'), findsOneWidget);
+    expect(find.widgetWithText(NavCard, 'Generics'), findsOneWidget);
+    expect(find.widgetWithText(NavCard, 'Categories'), findsOneWidget);
+    expect(find.widgetWithText(NavCard, 'Manufacturers'), findsOneWidget);
+    expect(find.text('All generic compounds'), findsOneWidget);
+    expect(find.text('Drug categories'), findsOneWidget);
+    expect(find.text('Pharmaceutical companies'), findsOneWidget);
+  });
+
+  testWidgets('list rows are cards led by the name\'s initial', (tester) async {
+    await pumpApp(tester);
+    await openBrowse(tester);
+    await tester.tap(find.text('Generics'));
+    await tester.pumpAndSettle();
+    final row = find.widgetWithText(NavCard, 'Paracetamol');
+    expect(row, findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('P')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.byIcon(Icons.chevron_right)), findsOneWidget);
+    expect(find.byType(ListTile), findsNothing);
   });
 
   testWidgets('Generics opens the list without the bottom bar', (tester) async {
@@ -112,13 +128,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Paracetamol'));
     await tester.pumpAndSettle();
-    expect(find.text('Brands containing this generic (2)'), findsOneWidget);
+    expect(find.text('BRANDS CONTAINING THIS GENERIC (2)'), findsOneWidget);
     expect(find.text('500 mg · Tablet'), findsOneWidget);
     expect(find.text('120 mg/5 ml · Syrup'), findsOneWidget);
 
     await tester.tap(find.text('Panadol'));
     await tester.pumpAndSettle();
-    expect(find.text('Manufacturer'), findsOneWidget); // a medicine detail info row
+    expect(find.text('MANUFACTURER'), findsOneWidget); // a medicine detail info row
   });
 
   testWidgets('back from a detail screen returns to the Browse tab', (tester) async {
@@ -140,7 +156,7 @@ void main() {
     expect(find.text('Pain relief'), findsOneWidget);
     await tester.tap(find.text('Analgesic'));
     await tester.pumpAndSettle();
-    expect(find.text('Medicines in this category (1)'), findsOneWidget);
+    expect(find.text('MEDICINES IN THIS CATEGORY (1)'), findsOneWidget);
   });
 
   testWidgets('Manufacturers opens the list with countries', (tester) async {

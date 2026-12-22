@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/dio_client.dart';
-import '../../../shared/widgets/error_view.dart';
+import '../../../shared/widgets/error_state.dart';
+import '../../../shared/widgets/skeleton_list.dart';
 import '../../browse/widgets/browse_detail_view.dart';
 import '../providers/categories_providers.dart';
 
@@ -16,11 +16,12 @@ class CategoryDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final category = ref.watch(categoryDetailProvider(id));
     return Scaffold(
-      appBar: AppBar(title: Text(category.valueOrNull?.name ?? 'Category')),
+      // No title: the name is the header, as on the medicine detail screen.
+      appBar: AppBar(),
       body: category.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(
-          message: ApiException.from(error).message,
+        loading: () => const DetailSkeleton.medicines(),
+        error: (error, _) => ErrorState(
+          error: error,
           onRetry: () => ref.invalidate(categoryDetailProvider(id)),
         ),
         data: (c) => BrowseDetailView(
