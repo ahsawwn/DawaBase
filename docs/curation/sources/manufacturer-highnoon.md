@@ -49,6 +49,10 @@ pages use the same layout.
 | 1, 2026-12-22 | Local development | `apps/api/prisma/import/real-highnoon-001.csv` | 20 created | Axesom 20 mg, Nebix 5 mg |
 | 1, 2026-12-22 | Production (Render), import batches #1 and #2 | `apps/api/prisma/import/real-highnoon-001.csv` | 20 created; re-import 20 skipped | None yet |
 
+Both local verifications were first recorded with `--by=ahsan`. On
+2026-12-23 they were changed to `ahsawwn` in the local database, the name
+used for every other verification. Use `--by=ahsawwn` from now on.
+
 Batch and medicine IDs differ between databases, so import the same file on
 each database and verify rows there. Verification on one database does not
 carry over to another.

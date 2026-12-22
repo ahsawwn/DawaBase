@@ -24,6 +24,7 @@ source's guide.
 | `manufacturer-highnoon` | [manufacturer-highnoon.md](sources/manufacturer-highnoon.md) | Product pages; no prices |
 | `drap` | [drap.md](sources/drap.md) | Prices; the registry calls itself provisional |
 | `manufacturer-gsk-pk` | [manufacturer-gsk-pk.md](sources/manufacturer-gsk-pk.md) | Product list; no pack sizes or prices |
+| `manufacturer-getz` | [manufacturer-getz.md](sources/manufacturer-getz.md) | Product pages; no pack sizes or prices; 10-second crawl delay |
 
 The other registered sources have no guide yet:
 
@@ -31,7 +32,6 @@ The other registered sources have no guide yet:
 |--------|--------------------------|
 | `manufacturer-abbott-pk` | No product list found |
 | `manufacturer-pfizer-pk` | No product list checked |
-| `manufacturer-getz` | Site blocks automated access, so not checked |
 | `manufacturer-sanofi-pk` | Site didn't respond; the company is now Hoechst Pakistan |
 | `ppma` | Lists member companies; no products found |
 
@@ -69,7 +69,7 @@ Every column is described in [importing.md](../importing.md).
 ## 3. Preview
 
 ```bash
-pnpm --filter api run import prisma/import/real-<source-code>-001.csv --dry-run --diff
+pnpm --filter api run data:import prisma/import/real-<source-code>-001.csv --dry-run --diff
 ```
 
 Nothing is written. Check that:
@@ -84,7 +84,7 @@ Have someone confirm the preview before you import.
 ## 4. Import
 
 ```bash
-pnpm --filter api run import prisma/import/real-<source-code>-001.csv --strict --batch-name "batch-1-<source-code>"
+pnpm --filter api run data:import prisma/import/real-<source-code>-001.csv --strict --batch-name "batch-1-<source-code>"
 ```
 
 `--strict` undoes the whole import if any row fails. Note the batch number

@@ -35,7 +35,7 @@ describe('Import pipeline (e2e)', () => {
     return filePath;
   }
 
-  /** Runs the real CLI, as `pnpm --filter api run import` does. */
+  /** Runs the real CLI, as `pnpm --filter api run data:import` does. */
   function runCli(...args: string[]) {
     const result = spawnSync(
       process.execPath,

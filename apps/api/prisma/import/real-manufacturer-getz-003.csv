@@ -1,0 +1,52 @@
+# Source: Getz Pharma product pages, linked from https://getzpharma.com/products/?country=pakistan
+# sourceCode: manufacturer-getz
+# licenseType: manufacturer-published
+# Date accessed: 2026-12-22. Pages fetched 10 seconds apart, as getzpharma.com/robots.txt asks.
+# sourceUrl: each row links to its own product page.
+#
+# The listing filtered to Pakistan shows brand and generic; each product page adds
+# Therapeutic Segment, Generic Name and "Available as" (dosage forms with their strengths).
+# Taken from brand, Generic Name and "Available as" only.
+# Left blank because the pages don't show them: packSize, pricePkr, sourceRecordId (no
+# product codes).
+# Left blank on purpose: category (Getz's therapeutic segments don't match our categories)
+# and description (not copied; the indication sections also hold placeholder text).
+#
+# How values were written:
+# - name: the brand without the trademark sign (Risek(R) -> Risek).
+# - manufacturer: Getz Pharma, the name already in the database.
+# - dosageForm: from "Available as". Tablets -> TABLET, Capsules -> CAPSULE.
+# - strength: one row per strength listed, with a space before the unit (20mg -> 20 mg).
+# - generic: Generic Name as shown, except that the generic already in the database is
+#   reused for the same ingredient: Montelukast sodium -> Montelukast, Azithromycin
+#   dihydrate -> Azithromycin, Atorvastatin calcium trihydrate -> Atorvastatin.
+#
+# Chosen: 20 rows from 9 single-ingredient products. Left out: Montiget granules 4 mg
+# (granules aren't a dosage form in the schema), Leflox injectable 500 mg (oral forms only in
+# this batch), Tasmi "40mg + 12.5mg" (a combination strength listed on the Telmisartan page),
+# Gabica (fetched, but the batch was full), and Nexum (already in the database as a demo
+# record).
+#
+# To verify later: Montiget 5 mg is listed as "Tablets"; check whether it is a chewable
+# tablet. Lipiget shows only 40 mg.
+name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,description,sourceCode,sourceRecordId,sourceUrl
+Risek,Omeprazole,Getz Pharma,,CAPSULE,20 mg,,,,manufacturer-getz,,https://getzpharma.com/product/risek/
+Risek,Omeprazole,Getz Pharma,,CAPSULE,40 mg,,,,manufacturer-getz,,https://getzpharma.com/product/risek/
+Rovista,Rosuvastatin calcium,Getz Pharma,,TABLET,5 mg,,,,manufacturer-getz,,https://getzpharma.com/product/rovista-3/
+Rovista,Rosuvastatin calcium,Getz Pharma,,TABLET,10 mg,,,,manufacturer-getz,,https://getzpharma.com/product/rovista-3/
+Rovista,Rosuvastatin calcium,Getz Pharma,,TABLET,20 mg,,,,manufacturer-getz,,https://getzpharma.com/product/rovista-3/
+Montiget,Montelukast,Getz Pharma,,TABLET,5 mg,,,,manufacturer-getz,,https://getzpharma.com/product/montiget-2/
+Montiget,Montelukast,Getz Pharma,,TABLET,10 mg,,,,manufacturer-getz,,https://getzpharma.com/product/montiget-2/
+Leflox,Levofloxacin,Getz Pharma,,TABLET,250 mg,,,,manufacturer-getz,,https://getzpharma.com/product/leflox-2/
+Leflox,Levofloxacin,Getz Pharma,,TABLET,500 mg,,,,manufacturer-getz,,https://getzpharma.com/product/leflox-2/
+Leflox,Levofloxacin,Getz Pharma,,TABLET,750 mg,,,,manufacturer-getz,,https://getzpharma.com/product/leflox-2/
+Getryl,Glimepiride,Getz Pharma,,TABLET,1 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
+Getryl,Glimepiride,Getz Pharma,,TABLET,2 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
+Getryl,Glimepiride,Getz Pharma,,TABLET,3 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
+Getryl,Glimepiride,Getz Pharma,,TABLET,4 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
+Zetro,Azithromycin,Getz Pharma,,CAPSULE,250 mg,,,,manufacturer-getz,,https://getzpharma.com/product/zetro-5/
+Lipiget,Atorvastatin,Getz Pharma,,TABLET,40 mg,,,,manufacturer-getz,,https://getzpharma.com/product/lipiget-2/
+Tasmi,Telmisartan,Getz Pharma,,TABLET,20 mg,,,,manufacturer-getz,,https://getzpharma.com/product/tasmi-4/
+Tasmi,Telmisartan,Getz Pharma,,TABLET,40 mg,,,,manufacturer-getz,,https://getzpharma.com/product/tasmi-4/
+Tasmi,Telmisartan,Getz Pharma,,TABLET,80 mg,,,,manufacturer-getz,,https://getzpharma.com/product/tasmi-4/
+Zavget,Escitalopram oxalate,Getz Pharma,,TABLET,10 mg,,,,manufacturer-getz,,https://getzpharma.com/product/zavget/
