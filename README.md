@@ -169,9 +169,9 @@ Release APK pointed at the live API (PowerShell, from `apps/mobile`):
 The app waits up to 60 seconds for a response, so the first request after the
 free-tier API has been idle (a 30–60 second cold start) still succeeds.
 
-Browse and the dosage form filter are newer than the
-[v0.1.0 APK](https://github.com/ahsawwn/DawaBase/releases/tag/v0.1.0), which
-has search and detail only; build from source to try them.
+The latest APK is attached to the
+[v0.2.0 release](https://github.com/ahsawwn/DawaBase/releases/tag/v0.2.0):
+search, browse, filters and community prescription reading.
 
 ### Checks and tests
 
@@ -263,6 +263,8 @@ infra/
 - ✅ Phase 5 — mobile app v1 (search + detail)
 - ✅ Phase 6 — live API on Render, Android APK release (v0.1.0)
 - ✅ Phase 7 — mobile browse screens and dosage form filters
+- ✅ Phase 8 — mobile redesign: themes, motion, accessibility
+- ✅ Phase 9 — community prescription reading; Android release v0.2.0
 - 🚧 Next — more real data, an admin panel, Play Store release
 
 ## Contributing
