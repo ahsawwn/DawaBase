@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/dio_client.dart';
 import '../../../shared/utils/dosage_form_format.dart';
-import '../../../shared/widgets/empty_view.dart';
-import '../../../shared/widgets/error_view.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/error_state.dart';
+import '../../../shared/widgets/skeleton_list.dart';
 import '../providers/medicines_providers.dart';
 import '../widgets/medicine_list_tile.dart';
 
@@ -74,14 +74,17 @@ class _MedicineSearchScreenState extends ConsumerState<MedicineSearchScreen> {
           const DosageFormFilterBar(),
           Expanded(
             child: results.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => ErrorView(
-                message: ApiException.from(error).message,
+              loading: () => const SkeletonList(),
+              error: (error, _) => ErrorState(
+                error: error,
                 onRetry: () => ref.invalidate(medicineSearchResultsProvider),
               ),
               data: (page) {
                 if (page.items.isEmpty) {
-                  return const EmptyView(message: 'No medicines found. Try a different search.');
+                  return const EmptyState(
+                    title: 'No medicines found',
+                    message: 'Try a different name, generic or dosage form.',
+                  );
                 }
                 // TODO: "Load more" — fetch the next offset and append. Only
                 // the first page is shown for now.

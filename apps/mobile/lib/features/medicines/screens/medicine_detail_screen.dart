@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/dio_client.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/utils/dosage_form_format.dart';
-import '../../../shared/widgets/error_view.dart';
+import '../../../shared/widgets/error_state.dart';
+import '../../../shared/widgets/skeleton_list.dart';
 import '../models/medicine.dart';
 import '../providers/medicines_providers.dart';
 import '../widgets/medicine_list_tile.dart';
@@ -22,9 +22,9 @@ class MedicineDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(medicine.valueOrNull?.name ?? 'Medicine')),
       body: medicine.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(
-          message: ApiException.from(error).message,
+        loading: () => const DetailSkeleton.cards(),
+        error: (error, _) => ErrorState(
+          error: error,
           onRetry: () => ref.invalidate(medicineDetailProvider(id)),
         ),
         data: (m) => _MedicineDetails(medicine: m),

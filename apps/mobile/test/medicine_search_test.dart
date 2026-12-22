@@ -20,7 +20,8 @@ Future<void> pumpSearch(WidgetTester tester, FakeMedicinesRepository repo) async
 void main() {
   testWidgets('shows the empty state when nothing matches', (tester) async {
     await pumpSearch(tester, FakeMedicinesRepository(onSearch: () async => pageOf([])));
-    expect(find.text('No medicines found. Try a different search.'), findsOneWidget);
+    expect(find.text('No medicines found'), findsOneWidget);
+    expect(find.text('Try a different name, generic or dosage form.'), findsOneWidget);
   });
 
   testWidgets('lists every result', (tester) async {
@@ -56,7 +57,7 @@ void main() {
       ),
     );
     await pumpSearch(tester, repo);
-    expect(find.text('Could not reach the server. Check your connection.'), findsOneWidget);
+    expect(find.text("Couldn't reach the server. Check your connection."), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
 
     repo.onSearch = () async => pageOf([fakeMedicine(name: 'Panadol')]);

@@ -64,7 +64,9 @@ void main() {
       },
     );
     await pumpDetail(tester, repo);
-    expect(find.text('Could not reach the server.'), findsOneWidget);
+    // NETWORK errors get a friendly title and message, whatever the API sent.
+    expect(find.text("Can't connect"), findsOneWidget);
+    expect(find.text("Couldn't reach the server. Check your connection."), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
 
     fail = false;

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/dio_client.dart';
-import '../../../shared/widgets/error_view.dart';
+import '../../../shared/widgets/error_state.dart';
+import '../../../shared/widgets/skeleton_list.dart';
 import '../../browse/widgets/browse_detail_view.dart';
 import '../providers/generics_providers.dart';
 
@@ -18,9 +18,9 @@ class GenericDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(generic.valueOrNull?.name ?? 'Generic')),
       body: generic.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(
-          message: ApiException.from(error).message,
+        loading: () => const DetailSkeleton.medicines(),
+        error: (error, _) => ErrorState(
+          error: error,
           onRetry: () => ref.invalidate(genericDetailProvider(id)),
         ),
         data: (g) => BrowseDetailView(

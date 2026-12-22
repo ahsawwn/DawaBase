@@ -124,9 +124,14 @@ abstract final class DawaColors {
   /// Labels, captions. ~5.7:1 on [surfaceDark1], ~4.7:1 on [surfaceDark2].
   static const Color textTertiaryDark = Color(0xFF8E9896);
 
-  /// The semantic colors for the current brightness.
-  static DawaSemanticColors of(BuildContext context) =>
-      Theme.of(context).extension<DawaSemanticColors>()!;
+  /// The semantic colors for the current brightness. Falls back to the
+  /// defaults when the theme has no [DawaSemanticColors] (e.g. a bare
+  /// `MaterialApp` in a widget test).
+  static DawaSemanticColors of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<DawaSemanticColors>() ??
+        (theme.brightness == Brightness.dark ? DawaSemanticColors.dark : DawaSemanticColors.light);
+  }
 }
 
 /// Colors Material's [ColorScheme] has no slot for, per brightness.
