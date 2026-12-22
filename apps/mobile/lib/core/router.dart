@@ -13,6 +13,7 @@ import '../features/medicines/models/medicine_preview.dart';
 import '../features/medicines/screens/medicine_detail_screen.dart';
 import '../features/medicines/screens/medicine_search_screen.dart';
 import '../features/prescriptions/screens/prescriptions_feed_screen.dart';
+import '../features/prescriptions/screens/upload_prescription_screen.dart';
 import 'main_shell.dart';
 
 /// The app's routes.
@@ -27,6 +28,7 @@ import 'main_shell.dart';
 /// - `/generics` → generic list; `/generics/:id` → generic detail
 /// - `/categories` → category list; `/categories/:id` → category detail
 /// - `/manufacturers` → manufacturer list; `/manufacturers/:id` → manufacturer detail
+/// - `/prescriptions/upload` → upload a prescription photo
 ///
 /// A non-numeric id in a detail route redirects to that resource's list
 /// (or to `/` for medicines).
@@ -77,6 +79,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+      // Before any `/prescriptions/:id` route, which would take "upload" as an id.
+      GoRoute(
+        path: '/prescriptions/upload',
+        pageBuilder: (context, state) =>
+            _page(state, const UploadPrescriptionScreen()),
       ),
       GoRoute(
         path: '/generics',
