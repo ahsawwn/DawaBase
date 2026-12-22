@@ -63,6 +63,11 @@ Risek,Omeprazole,Getz Pharma,,CAPSULE,20 mg,,,,manufacturer-getz,,https://getzph
 page says only "Tablets"); Lipiget lists 40 mg only; and pack sizes, which
 need another source.
 
+## Categories
+
+The source doesn't give a usable category. Categories for this batch were
+curator-assigned on 2026-12-23. See [categories.md](../categories.md).
+
 ## Imports
 
 | Batch | Database | File | Rows | Verified |

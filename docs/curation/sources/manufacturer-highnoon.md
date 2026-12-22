@@ -42,6 +42,11 @@ Prices aren't shown, so leave `pricePkr` blank. Use the brand's page as
 **TODO:** only the Loprin page has been checked. Confirm that other brand
 pages use the same layout.
 
+## Categories
+
+The source doesn't give a usable category. Categories for this batch were
+curator-assigned on 2026-12-23. See [categories.md](../categories.md).
+
 ## Imports
 
 | Batch | Database | File | Rows | Verified |

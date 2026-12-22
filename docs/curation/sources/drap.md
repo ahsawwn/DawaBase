@@ -87,6 +87,11 @@ Acozar,Losartan,AGP Limited,,TABLET,100 mg,10 tablets,415.22,,drap,082246,https:
 Effective From isn't stored); pack sizes such as `2x10's`, which become 20;
 and modified-release tablets such as Glazid MR, which the schema can't mark.
 
+## Categories
+
+The source doesn't give a usable category. Categories for this batch were
+curator-assigned on 2026-12-23. See [categories.md](../categories.md).
+
 ## Imports
 
 | Batch | Database | File | Rows | Verified |
