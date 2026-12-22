@@ -15,6 +15,13 @@ const categories = [
   { name: 'Gastrointestinal', description: 'Acidity, ulcer, GI motility' },
   { name: 'Psychiatric', description: 'Anxiety, depression, mood disorders' },
   { name: 'Vitamin & Supplement', description: 'Vitamins, minerals, supplements' },
+  { name: 'Antihistamine', description: 'Allergy relief (H1 blockers)' },
+  { name: 'Cardiovascular', description: 'Heart and blood vessels beyond blood pressure: lipid-lowering, antiplatelet, heart rhythm' },
+  { name: 'Neurological', description: 'Epilepsy, nerve pain and other nervous-system conditions' },
+  { name: 'Antifungal', description: 'Fungal infection treatment' },
+  { name: 'Antiparasitic', description: 'Worm infections and antimalarial-class medicines' },
+  { name: 'Antigout', description: 'Uric acid lowering and gout' },
+  { name: 'Urological', description: 'Prostate and urinary conditions' },
 ];
 
 const generics = [
