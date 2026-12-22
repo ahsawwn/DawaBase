@@ -21,6 +21,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
+      // Exceptions created with a plain string (ThrottlerException, for one)
+      // carry no `error` name, so name the code after the status instead.
+      code = HttpStatus[status] ?? `HTTP_${status}`;
       const response = exception.getResponse();
       if (typeof response === 'string') {
         message = response;
@@ -32,8 +35,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           details = r.message;
         }
         code =
-          (r.error as string)?.toUpperCase().replace(/\s+/g, '_') ??
-          `HTTP_${status}`;
+          (r.error as string)?.toUpperCase().replace(/\s+/g, '_') ?? code;
       }
     }
 
