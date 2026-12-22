@@ -8,7 +8,7 @@
 # (ingredient with strength) and Product area. Taken from the first two only.
 # Left blank because the page doesn't show them: packSize, pricePkr, sourceRecordId (no
 # product codes).
-# Left blank on purpose: category (Product area is only "General medicines" or "Vaccines")
+# Not taken from the source: category (Product area is only "General medicines" or "Vaccines")
 # and description.
 #
 # How values were written:
@@ -30,24 +30,26 @@
 #
 # To verify later: Keppra is a UCB brand, listed here by GSK Pakistan; check who markets it
 # in Pakistan now. Lanoxin's strength (0.25 mg) is the only one listed for the tablet.
+# Categories assigned by curator review 2026-12-23, not taken from the source. See
+# docs/curation/categories.md.
 name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,description,sourceCode,sourceRecordId,sourceUrl
-Atarax,Hydroxyzine Dihydrochloride,GSK Pakistan,,TABLET,25 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Ceporex,Cephalexin,GSK Pakistan,,CAPSULE,250 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Ceporex,Cephalexin,GSK Pakistan,,CAPSULE,500 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Ceporex,Cephalexin,GSK Pakistan,,SYRUP,250 mg/5 ml,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Cip Val,Ciprofloxacin Hydrochloride,GSK Pakistan,,TABLET,250 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Cip Val,Ciprofloxacin Hydrochloride,GSK Pakistan,,TABLET,500 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Fixval,Cefixime,GSK Pakistan,,CAPSULE,400 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Keppra,Levetiracetam,GSK Pakistan,,TABLET,250 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Keppra,Levetiracetam,GSK Pakistan,,TABLET,500 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Lamictal,Lamotrigine,GSK Pakistan,,TABLET,25 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Lamictal,Lamotrigine,GSK Pakistan,,TABLET,50 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Lamictal,Lamotrigine,GSK Pakistan,,TABLET,100 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Lanoxin,Digoxin,GSK Pakistan,,TABLET,0.25 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Xyzal,Levocetirizine Dihydrochloride,GSK Pakistan,,TABLET,5 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Zentel,Albendazole,GSK Pakistan,,TABLET,200 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Zentel,Albendazole,GSK Pakistan,,SUSPENSION,100 mg/5 ml,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Zyloric,Allopurinol,GSK Pakistan,,TABLET,100 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Zyloric,Allopurinol,GSK Pakistan,,TABLET,300 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Zyrtec,Cetirizine Dihydrochloride,GSK Pakistan,,TABLET,10 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
-Zyrtec,Cetirizine Dihydrochloride,GSK Pakistan,,SYRUP,5 mg/5 ml,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Atarax,Hydroxyzine Dihydrochloride,GSK Pakistan,Antihistamine,TABLET,25 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Ceporex,Cephalexin,GSK Pakistan,Antibiotic,CAPSULE,250 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Ceporex,Cephalexin,GSK Pakistan,Antibiotic,CAPSULE,500 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Ceporex,Cephalexin,GSK Pakistan,Antibiotic,SYRUP,250 mg/5 ml,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Cip Val,Ciprofloxacin Hydrochloride,GSK Pakistan,Antibiotic,TABLET,250 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Cip Val,Ciprofloxacin Hydrochloride,GSK Pakistan,Antibiotic,TABLET,500 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Fixval,Cefixime,GSK Pakistan,Antibiotic,CAPSULE,400 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Keppra,Levetiracetam,GSK Pakistan,Neurological,TABLET,250 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Keppra,Levetiracetam,GSK Pakistan,Neurological,TABLET,500 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Lamictal,Lamotrigine,GSK Pakistan,Neurological,TABLET,25 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Lamictal,Lamotrigine,GSK Pakistan,Neurological,TABLET,50 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Lamictal,Lamotrigine,GSK Pakistan,Neurological,TABLET,100 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Lanoxin,Digoxin,GSK Pakistan,Cardiovascular,TABLET,0.25 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Xyzal,Levocetirizine Dihydrochloride,GSK Pakistan,Antihistamine,TABLET,5 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zentel,Albendazole,GSK Pakistan,Antiparasitic,TABLET,200 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zentel,Albendazole,GSK Pakistan,Antiparasitic,SUSPENSION,100 mg/5 ml,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zyloric,Allopurinol,GSK Pakistan,Antigout,TABLET,100 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zyloric,Allopurinol,GSK Pakistan,Antigout,TABLET,300 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zyrtec,Cetirizine Dihydrochloride,GSK Pakistan,Antihistamine,TABLET,10 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zyrtec,Cetirizine Dihydrochloride,GSK Pakistan,Antihistamine,SYRUP,5 mg/5 ml,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/

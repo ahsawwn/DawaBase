@@ -9,7 +9,7 @@
 # Taken from brand, Generic Name and "Available as" only.
 # Left blank because the pages don't show them: packSize, pricePkr, sourceRecordId (no
 # product codes).
-# Left blank on purpose: category (Getz's therapeutic segments don't match our categories)
+# Not taken from the source: category (Getz's therapeutic segments don't match our categories)
 # and description (not copied; the indication sections also hold placeholder text).
 #
 # How values were written:
@@ -29,24 +29,26 @@
 #
 # To verify later: Montiget 5 mg is listed as "Tablets"; check whether it is a chewable
 # tablet. Lipiget shows only 40 mg.
+# Categories assigned by curator review 2026-12-23, not taken from the source. See
+# docs/curation/categories.md.
 name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,description,sourceCode,sourceRecordId,sourceUrl
-Risek,Omeprazole,Getz Pharma,,CAPSULE,20 mg,,,,manufacturer-getz,,https://getzpharma.com/product/risek/
-Risek,Omeprazole,Getz Pharma,,CAPSULE,40 mg,,,,manufacturer-getz,,https://getzpharma.com/product/risek/
-Rovista,Rosuvastatin calcium,Getz Pharma,,TABLET,5 mg,,,,manufacturer-getz,,https://getzpharma.com/product/rovista-3/
-Rovista,Rosuvastatin calcium,Getz Pharma,,TABLET,10 mg,,,,manufacturer-getz,,https://getzpharma.com/product/rovista-3/
-Rovista,Rosuvastatin calcium,Getz Pharma,,TABLET,20 mg,,,,manufacturer-getz,,https://getzpharma.com/product/rovista-3/
-Montiget,Montelukast,Getz Pharma,,TABLET,5 mg,,,,manufacturer-getz,,https://getzpharma.com/product/montiget-2/
-Montiget,Montelukast,Getz Pharma,,TABLET,10 mg,,,,manufacturer-getz,,https://getzpharma.com/product/montiget-2/
-Leflox,Levofloxacin,Getz Pharma,,TABLET,250 mg,,,,manufacturer-getz,,https://getzpharma.com/product/leflox-2/
-Leflox,Levofloxacin,Getz Pharma,,TABLET,500 mg,,,,manufacturer-getz,,https://getzpharma.com/product/leflox-2/
-Leflox,Levofloxacin,Getz Pharma,,TABLET,750 mg,,,,manufacturer-getz,,https://getzpharma.com/product/leflox-2/
-Getryl,Glimepiride,Getz Pharma,,TABLET,1 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
-Getryl,Glimepiride,Getz Pharma,,TABLET,2 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
-Getryl,Glimepiride,Getz Pharma,,TABLET,3 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
-Getryl,Glimepiride,Getz Pharma,,TABLET,4 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
-Zetro,Azithromycin,Getz Pharma,,CAPSULE,250 mg,,,,manufacturer-getz,,https://getzpharma.com/product/zetro-5/
-Lipiget,Atorvastatin,Getz Pharma,,TABLET,40 mg,,,,manufacturer-getz,,https://getzpharma.com/product/lipiget-2/
-Tasmi,Telmisartan,Getz Pharma,,TABLET,20 mg,,,,manufacturer-getz,,https://getzpharma.com/product/tasmi-4/
-Tasmi,Telmisartan,Getz Pharma,,TABLET,40 mg,,,,manufacturer-getz,,https://getzpharma.com/product/tasmi-4/
-Tasmi,Telmisartan,Getz Pharma,,TABLET,80 mg,,,,manufacturer-getz,,https://getzpharma.com/product/tasmi-4/
-Zavget,Escitalopram oxalate,Getz Pharma,,TABLET,10 mg,,,,manufacturer-getz,,https://getzpharma.com/product/zavget/
+Risek,Omeprazole,Getz Pharma,Gastrointestinal,CAPSULE,20 mg,,,,manufacturer-getz,,https://getzpharma.com/product/risek/
+Risek,Omeprazole,Getz Pharma,Gastrointestinal,CAPSULE,40 mg,,,,manufacturer-getz,,https://getzpharma.com/product/risek/
+Rovista,Rosuvastatin calcium,Getz Pharma,Cardiovascular,TABLET,5 mg,,,,manufacturer-getz,,https://getzpharma.com/product/rovista-3/
+Rovista,Rosuvastatin calcium,Getz Pharma,Cardiovascular,TABLET,10 mg,,,,manufacturer-getz,,https://getzpharma.com/product/rovista-3/
+Rovista,Rosuvastatin calcium,Getz Pharma,Cardiovascular,TABLET,20 mg,,,,manufacturer-getz,,https://getzpharma.com/product/rovista-3/
+Montiget,Montelukast,Getz Pharma,Respiratory,TABLET,5 mg,,,,manufacturer-getz,,https://getzpharma.com/product/montiget-2/
+Montiget,Montelukast,Getz Pharma,Respiratory,TABLET,10 mg,,,,manufacturer-getz,,https://getzpharma.com/product/montiget-2/
+Leflox,Levofloxacin,Getz Pharma,Antibiotic,TABLET,250 mg,,,,manufacturer-getz,,https://getzpharma.com/product/leflox-2/
+Leflox,Levofloxacin,Getz Pharma,Antibiotic,TABLET,500 mg,,,,manufacturer-getz,,https://getzpharma.com/product/leflox-2/
+Leflox,Levofloxacin,Getz Pharma,Antibiotic,TABLET,750 mg,,,,manufacturer-getz,,https://getzpharma.com/product/leflox-2/
+Getryl,Glimepiride,Getz Pharma,Antidiabetic,TABLET,1 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
+Getryl,Glimepiride,Getz Pharma,Antidiabetic,TABLET,2 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
+Getryl,Glimepiride,Getz Pharma,Antidiabetic,TABLET,3 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
+Getryl,Glimepiride,Getz Pharma,Antidiabetic,TABLET,4 mg,,,,manufacturer-getz,,https://getzpharma.com/product/getryl-2/
+Zetro,Azithromycin,Getz Pharma,Antibiotic,CAPSULE,250 mg,,,,manufacturer-getz,,https://getzpharma.com/product/zetro-5/
+Lipiget,Atorvastatin,Getz Pharma,Cardiovascular,TABLET,40 mg,,,,manufacturer-getz,,https://getzpharma.com/product/lipiget-2/
+Tasmi,Telmisartan,Getz Pharma,Antihypertensive,TABLET,20 mg,,,,manufacturer-getz,,https://getzpharma.com/product/tasmi-4/
+Tasmi,Telmisartan,Getz Pharma,Antihypertensive,TABLET,40 mg,,,,manufacturer-getz,,https://getzpharma.com/product/tasmi-4/
+Tasmi,Telmisartan,Getz Pharma,Antihypertensive,TABLET,80 mg,,,,manufacturer-getz,,https://getzpharma.com/product/tasmi-4/
+Zavget,Escitalopram oxalate,Getz Pharma,Psychiatric,TABLET,10 mg,,,,manufacturer-getz,,https://getzpharma.com/product/zavget/
