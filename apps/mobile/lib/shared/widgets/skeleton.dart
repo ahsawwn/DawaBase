@@ -109,7 +109,11 @@ class SkeletonBox extends StatelessWidget {
       decoration: BoxDecoration(color: base, borderRadius: BorderRadius.circular(radius)),
     );
     final shimmer = Shimmer.maybeOf(context);
-    if (shimmer == null || !shimmer.isAnimating) return box;
+    // Read reduce motion here too, not only in the Shimmer: the dependency
+    // rebuilds this box when the setting changes, so a sweep stopped mid-way
+    // doesn't leave a frozen highlight behind.
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (shimmer == null || !shimmer.isAnimating || reduceMotion) return box;
 
     final scheme = Theme.of(context).colorScheme;
     final highlight = scheme.brightness == Brightness.dark
