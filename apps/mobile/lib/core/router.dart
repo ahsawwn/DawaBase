@@ -1,18 +1,43 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/browse/screens/browse_screen.dart';
 import '../features/medicines/screens/medicine_detail_screen.dart';
 import '../features/medicines/screens/medicine_search_screen.dart';
+import 'main_shell.dart';
 
-/// The app's routes:
+/// The app's routes.
+///
+/// Tabs, inside [MainShell] with the bottom navigation bar:
 /// - `/` → medicine search
+/// - `/browse` → browse hub
+///
+/// Detail screens, on the root navigator so they cover the bottom bar:
 /// - `/medicine/:id` → medicine detail (a non-numeric id redirects to `/`)
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const MedicineSearchScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            MainShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, state) => const MedicineSearchScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/browse',
+                builder: (context, state) => const BrowseScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: '/medicine/:id',
