@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/design_tokens.dart';
 import '../../generics/models/medicine_summary.dart';
 import '../../generics/widgets/medicine_summary_tile.dart';
 
@@ -65,7 +66,11 @@ class BrowseDetailView extends StatelessWidget {
             ),
           )
         else
-          for (final m in medicines) MedicineSummaryTile(medicine: m),
+          for (final m in medicines)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, 0, DawaSpacing.lg, DawaSpacing.sm),
+              child: MedicineSummaryTile(medicine: m),
+            ),
       ],
     );
   }

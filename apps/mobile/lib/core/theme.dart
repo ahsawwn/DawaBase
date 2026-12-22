@@ -71,7 +71,7 @@ ThemeData _buildTheme(ColorScheme scheme, DawaSemanticColors semantic) {
       color: scheme.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       elevation: isDark ? 0 : 1,
-      shadowColor: scheme.shadow.withValues(alpha: 0.25),
+      shadowColor: scheme.shadow.withValues(alpha: 0.10),
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DawaRadius.lg)),
     ),

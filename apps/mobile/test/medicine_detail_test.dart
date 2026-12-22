@@ -53,7 +53,7 @@ void main() {
     expect(find.text('Gastrointestinal'), findsOneWidget);
     expect(find.text('14 capsules'), findsOneWidget);
     expect(find.text('Rs. 245.50'), findsOneWidget);
-    expect(find.text('✓ Verified'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
     expect(find.text('by ahsan on 2026-12-22'), findsOneWidget);
 
     // The provenance card and footer start below the fold; ListView builds them on scroll.
@@ -70,7 +70,7 @@ void main() {
       FakeMedicinesRepository(onGetById: (_) async => fullMedicine.copyWith(verified: false)),
     );
     expect(find.text('Axesom'), findsWidgets);
-    expect(find.text('✓ Verified'), findsNothing);
+    expect(find.text('Verified'), findsNothing);
   });
 
   testWidgets('shows the error view when loading fails', (tester) async {

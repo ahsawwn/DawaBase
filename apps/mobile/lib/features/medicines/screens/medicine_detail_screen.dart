@@ -65,7 +65,7 @@ class _MedicineDetails extends StatelessWidget {
           Card(
             color: theme.colorScheme.primaryContainer,
             child: ListTile(
-              leading: const VerifiedChip(),
+              leading: const VerifiedBadge(),
               title: Text(
                 [
                   if (verifiedBy != null) 'by $verifiedBy',

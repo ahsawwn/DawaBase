@@ -37,7 +37,7 @@ void main() {
     expect(find.text('Panadol'), findsOneWidget);
     expect(find.text('Nebix'), findsOneWidget);
     expect(find.text('5 mg · Tablet'), findsOneWidget);
-    expect(find.text('✓ Verified'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
     expect(find.text('Showing 2 of 2 results'), findsOneWidget);
   });
 

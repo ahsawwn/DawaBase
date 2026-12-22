@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/design_tokens.dart';
 import '../../../shared/utils/dosage_form_format.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_state.dart';
@@ -101,8 +102,10 @@ class _MedicineSearchScreenState extends ConsumerState<MedicineSearchScreen> {
                     ),
                     Expanded(
                       child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(
+                          DawaSpacing.lg, DawaSpacing.sm, DawaSpacing.lg, DawaSpacing.xl),
                         itemCount: page.items.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const SizedBox(height: DawaSpacing.sm),
                         itemBuilder: (context, i) => MedicineListTile(medicine: page.items[i]),
                       ),
                     ),

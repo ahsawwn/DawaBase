@@ -40,7 +40,7 @@ void main() {
     expect(find.text('Calpol'), findsOneWidget);
     expect(find.text('500 mg · Tablet'), findsOneWidget);
     expect(find.text('120 mg/5 ml · Syrup'), findsOneWidget);
-    expect(find.text('✓ Verified'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
   });
 
   testWidgets('shows the empty message when no medicine has the generic', (tester) async {
