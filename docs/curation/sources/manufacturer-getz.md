@@ -68,6 +68,7 @@ need another source.
 | Batch | Database | File | Rows | Verified |
 |-------|----------|------|------|----------|
 | 3, 2026-12-22 | Local development, import batches #693 and #694 | `apps/api/prisma/import/real-manufacturer-getz-003.csv` | 20 created; re-import 20 skipped | Risek 40 mg, Leflox 750 mg, Tasmi 80 mg |
+| 3, 2026-12-23 | Production (Render), import batch #5 | `apps/api/prisma/import/real-manufacturer-getz-003.csv` | 20 created | Risek 40 mg, Leflox 750 mg, Tasmi 80 mg |
 
 Batch and medicine IDs differ between databases, so import the same file on
 each database and verify rows there. Verification on one database does not
