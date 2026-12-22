@@ -45,15 +45,22 @@ class ApiException implements Exception {
       'ApiException($code, status: $status, requestId: $requestId): $message';
 }
 
-const _timeout = Duration(seconds: 15);
+// The production API runs on Render's free tier, which sleeps after ~15
+// minutes idle. The first request after that waits for the container to
+// start (30–60 s), so the timeouts are long enough to ride out a cold start
+// instead of failing it.
+const _connectTimeout = Duration(seconds: 30);
+const _receiveTimeout = Duration(seconds: 60);
+const _sendTimeout = Duration(seconds: 30);
 
 /// Creates the app's HTTP client for the DawaBase API.
 Dio createDioClient({String baseUrl = apiBaseUrl}) {
   final dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
-      connectTimeout: _timeout,
-      receiveTimeout: _timeout,
+      connectTimeout: _connectTimeout,
+      receiveTimeout: _receiveTimeout,
+      sendTimeout: _sendTimeout,
       responseType: ResponseType.json,
     ),
   );
