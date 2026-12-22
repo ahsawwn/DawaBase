@@ -16,6 +16,7 @@ import { StatsModule } from './stats/stats.module';
 import { ImportsModule } from './imports/imports.module';
 import { ImportModule } from './import/import.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
+import { TranscriptionsModule } from './transcriptions/transcriptions.module';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 
 @Module({
@@ -44,6 +45,7 @@ import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
     ImportsModule,
     StatsModule,
     PrescriptionsModule,
+    TranscriptionsModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
