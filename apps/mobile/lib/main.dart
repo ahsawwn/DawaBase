@@ -4,11 +4,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/device_id.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
 
-void main() {
-  runApp(const ProviderScope(child: DawaBaseApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Read once before the first frame, so every request carries it.
+  final deviceId = await getOrCreateDeviceId();
+  runApp(
+    ProviderScope(
+      overrides: [deviceIdProvider.overrideWithValue(deviceId)],
+      child: const DawaBaseApp(),
+    ),
+  );
 }
 
 class DawaBaseApp extends ConsumerWidget {

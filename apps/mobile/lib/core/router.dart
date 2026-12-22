@@ -12,6 +12,10 @@ import '../features/manufacturers/screens/manufacturers_list_screen.dart';
 import '../features/medicines/models/medicine_preview.dart';
 import '../features/medicines/screens/medicine_detail_screen.dart';
 import '../features/medicines/screens/medicine_search_screen.dart';
+import '../features/prescriptions/screens/add_transcription_screen.dart';
+import '../features/prescriptions/screens/prescription_detail_screen.dart';
+import '../features/prescriptions/screens/prescriptions_feed_screen.dart';
+import '../features/prescriptions/screens/upload_prescription_screen.dart';
 import 'main_shell.dart';
 
 /// The app's routes.
@@ -19,12 +23,16 @@ import 'main_shell.dart';
 /// Tabs, inside [MainShell] with the bottom navigation bar:
 /// - `/` → medicine search
 /// - `/browse` → browse hub
+/// - `/prescriptions` → community prescription feed
 ///
 /// Detail screens, on the root navigator so they cover the bottom bar:
 /// - `/medicine/:id` → medicine detail
 /// - `/generics` → generic list; `/generics/:id` → generic detail
 /// - `/categories` → category list; `/categories/:id` → category detail
 /// - `/manufacturers` → manufacturer list; `/manufacturers/:id` → manufacturer detail
+/// - `/prescriptions/upload` → upload a prescription photo
+/// - `/prescriptions/:id` → prescription detail
+/// - `/prescriptions/:id/transcribe` → add a reading
 ///
 /// A non-numeric id in a detail route redirects to that resource's list
 /// (or to `/` for medicines).
@@ -51,6 +59,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/prescriptions',
+                builder: (context, state) => const PrescriptionsFeedScreen(),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -67,6 +83,26 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+      // Before any `/prescriptions/:id` route, which would take "upload" as an id.
+      GoRoute(
+        path: '/prescriptions/upload',
+        pageBuilder: (context, state) =>
+            _page(state, const UploadPrescriptionScreen()),
+      ),
+      GoRoute(
+        path: '/prescriptions/:id',
+        redirect: (context, state) =>
+            _id(state) == null ? '/prescriptions' : null,
+        pageBuilder: (context, state) =>
+            _page(state, PrescriptionDetailScreen(id: _id(state)!)),
+      ),
+      GoRoute(
+        path: '/prescriptions/:id/transcribe',
+        redirect: (context, state) =>
+            _id(state) == null ? '/prescriptions' : null,
+        pageBuilder: (context, state) =>
+            _page(state, AddTranscriptionScreen(prescriptionId: _id(state)!)),
       ),
       GoRoute(
         path: '/generics',

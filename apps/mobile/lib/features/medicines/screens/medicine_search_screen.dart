@@ -215,18 +215,29 @@ class DosageFormFilterBar extends ConsumerWidget {
 /// The visible pill is 36dp tall, but the tap target is at least 48dp
 /// tall; both grow with large text.
 class DosageFormChip extends StatelessWidget {
-  const DosageFormChip({super.key, required this.label, required this.selected, required this.onTap});
+  const DosageFormChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.semanticsLabel,
+  });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Overrides [semanticLabel], for chips that aren't dosage forms (the
+  /// prescription feed's filters).
+  final String? semanticsLabel;
 
   static const _duration = Duration(milliseconds: 200);
 
   /// What a screen reader says, e.g. "Filter by Tablet" (plus "selected"
   /// from the selected flag). "All" isn't a form, so it reads "Show all
   /// dosage forms".
-  String get semanticLabel => label == 'All' ? 'Show all dosage forms' : 'Filter by $label';
+  String get semanticLabel =>
+      semanticsLabel ?? (label == 'All' ? 'Show all dosage forms' : 'Filter by $label');
 
   void _tap() {
     HapticFeedback.selectionClick();

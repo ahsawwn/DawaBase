@@ -54,10 +54,14 @@ const _receiveTimeout = Duration(seconds: 60);
 const _sendTimeout = Duration(seconds: 30);
 
 /// Creates the app's HTTP client for the DawaBase API.
-Dio createDioClient({String baseUrl = apiBaseUrl}) {
+///
+/// A [deviceId] is sent as `X-Device-Id` on every request (ADR-0007); the
+/// API needs it for uploads, readings, votes, comments and reports.
+Dio createDioClient({String baseUrl = apiBaseUrl, String? deviceId}) {
   final dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
+      headers: {'X-Device-Id': ?deviceId},
       connectTimeout: _connectTimeout,
       receiveTimeout: _receiveTimeout,
       sendTimeout: _sendTimeout,

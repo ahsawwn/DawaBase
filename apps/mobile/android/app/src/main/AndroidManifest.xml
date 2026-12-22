@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The app calls the DawaBase API; release builds need this too. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Prescription photos (image_picker) need no permissions here: the
+         gallery uses the system photo picker, and the camera opens through
+         the system camera app. Don't add CAMERA: once it is declared,
+         Android refuses the camera intent unless the app also asks for it
+         at runtime. -->
     <application
         android:label="dawabase"
         android:name="${applicationName}"

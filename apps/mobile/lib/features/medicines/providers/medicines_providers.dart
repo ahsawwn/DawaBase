@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/device_id.dart';
 import '../../../core/dio_client.dart';
 import '../models/medicine.dart';
 import '../models/medicine_search_query.dart';
@@ -10,7 +11,9 @@ import '../models/paginated_medicines.dart';
 import '../repository/medicines_repository.dart';
 
 /// The app's single HTTP client for the DawaBase API.
-final dioProvider = Provider<Dio>((ref) => createDioClient());
+final dioProvider = Provider<Dio>(
+  (ref) => createDioClient(deviceId: ref.watch(deviceIdProvider)),
+);
 
 final medicinesRepositoryProvider = Provider<MedicinesRepository>(
   (ref) => MedicinesRepository(ref.watch(dioProvider)),
