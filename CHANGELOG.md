@@ -6,6 +6,28 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Data: 60 real medicines in three new import batches, 20 each from GSK
+  Pakistan's product list, DRAP's PharmaPrice Index (with pack sizes and
+  prices) and Getz Pharma's product pages. Three from each batch are
+  verified against the source; the rest are served unverified. Each source
+  has a curation guide in `docs/curation/sources/`.
+
+### Changed
+
+- API: the CSV import script is now `pnpm --filter api run data:import`, so
+  pnpm's built-in `import` command no longer gets in the way.
+- Data: verifications are all recorded as `ahsawwn`; the two Highnoon ones
+  used `ahsan`.
+
+### Fixed
+
+- API: Swagger's production server pointed at `dawabase-api.onrender.com`,
+  which doesn't exist; it is now `dawabase-api-77zf.onrender.com`.
+- Docs: the Swagger contact link and CONTRIBUTING used the wrong GitHub
+  handle.
+
 ## [0.2.0] — 2026-12-22
 
 The Android app gains browse screens, a full redesign and community
