@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-22
+
+The Android app gains browse screens, a full redesign and community
+prescription reading. The APK is attached to the release and installs over
+v0.1.0.
+
 ### Added
 
 - Mobile: Search and Browse tabs with bottom navigation.
@@ -62,7 +68,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - API: error responses without an error name came back as `INTERNAL_ERROR`;
   they are now named after the status, so a 429 reads `TOO_MANY_REQUESTS`.
 - Mobile: screens opened instantly with no transition, because the router
-  didn't recognise the app's Material library. This affects the v0.1.0 APK.
+  didn't recognise the app's Material library. This affected the v0.1.0 APK.
 
 ## [0.1.0] — 2026-12-22
 
@@ -92,5 +98,6 @@ release.
 - CI on GitHub Actions: API typecheck, lint, build and e2e tests; mobile
   analyze and tests.
 
-[Unreleased]: https://github.com/ahsawwn/DawaBase/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ahsawwn/DawaBase/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ahsawwn/DawaBase/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ahsawwn/DawaBase/releases/tag/v0.1.0

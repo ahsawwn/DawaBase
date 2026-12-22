@@ -16,6 +16,8 @@ contains.
 | 5 | Mobile app v1: search and detail | [ADR-0002](decisions/0002-material-ui.md) |
 | 6 | Live API on Render; Android APK, release [v0.1.0](https://github.com/ahsawwn/DawaBase/releases/tag/v0.1.0) | |
 | 7 | Mobile browse screens (generics, categories, manufacturers) and dosage form filters | |
+| 8 | Mobile redesign: design tokens, light and dark themes, skeletons, motion, accessibility | |
+| 9 | Community prescription reading: upload, readings, votes, verification, comments, moderation; release [v0.2.0](https://github.com/ahsawwn/DawaBase/releases/tag/v0.2.0) | [ADR-0007](decisions/0007-prescription-reading.md) |
 
 ## Current status
 
@@ -23,8 +25,8 @@ contains.
   tier, deployed from `main`.
 - **Data:** 20 medicines from Highnoon Laboratories' public product pages,
   none verified yet. Current counts: `GET /v1/stats`.
-- **Mobile:** v0.1.0 APK (search and detail). Browse and filters are merged
-  but not yet in a release.
+- **Mobile:** v0.2.0 APK: search, browse, filters, the redesign and
+  community prescription reading.
 
 ## Next
 
@@ -44,5 +46,5 @@ Planned, not started:
   migration before then.
 - `/v1/health` returns HTTP 200 even when the database is unreachable; only
   the body's `db` field shows it.
-- The v0.1.0 APK is signed with a development key, so the first permanently
-  signed release won't install over it.
+- The APKs (v0.1.0, v0.2.0) are signed with a development key, so the first
+  permanently signed release won't install over them.
