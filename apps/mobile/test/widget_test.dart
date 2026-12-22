@@ -3,10 +3,12 @@ import 'package:dawabase/features/medicines/models/medicine.dart';
 import 'package:dawabase/features/medicines/models/paginated_medicines.dart';
 import 'package:dawabase/features/medicines/providers/medicines_providers.dart';
 import 'package:dawabase/features/medicines/repository/medicines_repository.dart';
+import 'package:dawabase/features/medicines/screens/medicine_detail_screen.dart';
 import 'package:dawabase/main.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _medicine = Medicine(
   id: 7,
@@ -70,7 +72,19 @@ void main() {
     await tester.tap(find.text('Nebix'));
     await tester.pumpAndSettle();
     expect(container.read(routerProvider).state.uri.path, '/medicine/7');
-    expect(find.text('Generic'), findsOneWidget);
+    expect(find.text('GENERIC'), findsOneWidget);
     expect(find.text('Nebivolol'), findsOneWidget);
+  });
+
+  testWidgets('detail screens animate in instead of appearing at once', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text('Nebix'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final route = ModalRoute.of(tester.element(find.byType(MedicineDetailScreen)))!;
+    expect(route, isA<PageRoute<void>>());
+    expect(route.animation!.value, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(route.animation!.value, 1);
   });
 }
