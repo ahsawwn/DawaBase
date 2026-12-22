@@ -68,37 +68,117 @@ class _MedicineSearchScreenState extends ConsumerState<MedicineSearchScreen> {
           ),
         ),
       ),
-      body: results.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(
-          message: ApiException.from(error).message,
-          onRetry: () => ref.invalidate(medicineSearchResultsProvider),
-        ),
-        data: (page) {
-          if (page.items.isEmpty) {
-            return const EmptyView(message: 'No medicines found. Try a different search.');
-          }
-          final showCount = page.total > page.items.length;
-          // TODO(phase-6): "Load more" — fetch the next offset and append.
-          // Phase 5 shows the first page only.
-          return ListView.separated(
-            itemCount: page.items.length + (showCount ? 1 : 0),
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) {
-              if (i == page.items.length) {
-                return Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    '${page.items.length} of ${page.total}',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall,
-                  ),
+      body: Column(
+        children: [
+          const DosageFormFilterBar(),
+          Expanded(
+            child: results.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => ErrorView(
+                message: ApiException.from(error).message,
+                onRetry: () => ref.invalidate(medicineSearchResultsProvider),
+              ),
+              data: (page) {
+                if (page.items.isEmpty) {
+                  return const EmptyView(message: 'No medicines found. Try a different search.');
+                }
+                // TODO: "Load more" — fetch the next offset and append. Only
+                // the first page is shown for now.
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                      child: Text(
+                        'Showing ${page.items.length} of ${page.total} '
+                        '${page.total == 1 ? 'result' : 'results'}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.separated(
+                        itemCount: page.items.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (context, i) => MedicineListTile(medicine: page.items[i]),
+                      ),
+                    ),
+                  ],
                 );
-              }
-              return MedicineListTile(medicine: page.items[i]);
-            },
-          );
-        },
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The dosage forms offered as filter chips, in display order.
+const searchDosageForms = [
+  'TABLET',
+  'CAPSULE',
+  'SYRUP',
+  'INJECTION',
+  'INHALER',
+  'CREAM',
+  'DROPS',
+  'SACHET',
+  'SUSPENSION',
+  'OTHER',
+];
+
+/// A horizontal row of dosage form chips: "All" plus [searchDosageForms].
+/// One is selected at a time; tapping the selected form goes back to "All".
+class DosageFormFilterBar extends ConsumerWidget {
+  const DosageFormFilterBar({super.key});
+
+  void _select(WidgetRef ref, String? form) {
+    final query = ref.read(medicineSearchQueryProvider.notifier);
+    query.state = query.state.copyWith(dosageForm: form);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(medicineSearchQueryProvider.select((q) => q.dosageForm));
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        children: [
+          _FormChip(label: 'All', selected: selected == null, onTap: () => _select(ref, null)),
+          for (final form in searchDosageForms)
+            _FormChip(
+              label: humanDosageForm(form),
+              selected: selected == form,
+              onTap: () => _select(ref, selected == form ? null : form),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FormChip extends StatelessWidget {
+  const _FormChip({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: FilterChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        selectedColor: scheme.primary,
+        labelStyle: TextStyle(color: selected ? scheme.onPrimary : scheme.onSurfaceVariant),
+        side: BorderSide(color: selected ? scheme.primary : scheme.outlineVariant),
+        onSelected: (_) => onTap(),
       ),
     );
   }
