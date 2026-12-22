@@ -35,10 +35,11 @@ first request after that can take 30–60 seconds while it wakes up.
 phone and open it. Android asks you to allow installs from your browser or
 file manager the first time. There is no Play Store or iOS build yet.
 
-The data is early. The live API has 20 medicines from Highnoon Laboratories,
-none verified yet. Another 60 (20 each from GSK Pakistan, DRAP's price index
-and Getz Pharma) are in [`apps/api/prisma/import/`](apps/api/prisma/import/)
-but not yet on the live API. **Don't use the data for medical decisions.**
+The data is early. The live API has 80 medicines, 20 each from Highnoon
+Laboratories, GSK Pakistan, DRAP's price index and Getz Pharma. 11 of them are
+verified. The source CSVs are in
+[`apps/api/prisma/import/`](apps/api/prisma/import/).
+**Don't use the data for medical decisions.**
 Check `verified` and `source` on each medicine before relying on it.
 
 ## What's inside

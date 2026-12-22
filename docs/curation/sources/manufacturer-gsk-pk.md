@@ -71,6 +71,7 @@ shows pack sizes, find them elsewhere before filling `packSize`.
 | Batch | Database | File | Rows | Verified |
 |-------|----------|------|------|----------|
 | 1, 2026-12-22 | Local development, import batches #689 and #690 | `apps/api/prisma/import/real-manufacturer-gsk-pk-001.csv` | 20 created; re-import 20 skipped | Ceporex 250 mg/5 ml syrup, Lamictal 100 mg, Zyrtec 10 mg |
+| 1, 2026-12-23 | Production (Render), import batch #4 | `apps/api/prisma/import/real-manufacturer-gsk-pk-001.csv` | 20 created | Ceporex 250 mg/5 ml syrup, Lamictal 100 mg, Zyrtec 10 mg |
 
 Batch and medicine IDs differ between databases, so import the same file on
 each database and verify rows there. Verification on one database does not

@@ -92,6 +92,7 @@ and modified-release tablets such as Glazid MR, which the schema can't mark.
 | Batch | Database | File | Rows | Verified |
 |-------|----------|------|------|----------|
 | 2, 2026-12-22 | Local development, import batches #691 and #692 | `apps/api/prisma/import/real-drap-002.csv` | 20 created; re-import 20 skipped | Acozar 100 mg, Arithro 250 mg, Lamify 1% cream |
+| 2, 2026-12-23 | Production (Render), import batch #3 | `apps/api/prisma/import/real-drap-002.csv` | 20 created | Acozar 100 mg, Arithro 250 mg, Lamify 1% cream |
 
 Batch and medicine IDs differ between databases, so import the same file on
 each database and verify rows there. Verification on one database does not

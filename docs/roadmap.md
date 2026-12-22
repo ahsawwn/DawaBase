@@ -23,8 +23,9 @@ contains.
 
 - **API:** live at https://dawabase-api-77zf.onrender.com on Render's free
   tier, deployed from `main`.
-- **Data:** 20 medicines from Highnoon Laboratories' public product pages,
-  none verified yet. Current counts: `GET /v1/stats`.
+- **Data:** 80 medicines, 20 each from Highnoon Laboratories, GSK Pakistan,
+  DRAP's price index and Getz Pharma; 11 verified. Current counts:
+  `GET /v1/stats`.
 - **Mobile:** v0.2.0 APK: search, browse, filters, the redesign and
   community prescription reading.
 
