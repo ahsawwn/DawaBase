@@ -1,0 +1,53 @@
+# Source: GSK Pakistan, Products A-Z, https://pk.gsk.com/en-pk/products/products-a-z/
+# sourceCode: manufacturer-gsk-pk (see docs/curation/sources/manufacturer-gsk-pk.md)
+# licenseType: manufacturer-published
+# Date accessed: 2026-12-22
+# sourceUrl: the list's address on every row; products have no pages of their own.
+#
+# Fields visible on the page: Trademark (brand name with form, sometimes strength), Generic
+# (ingredient with strength) and Product area. Taken from the first two only.
+# Left blank because the page doesn't show them: packSize, pricePkr, sourceRecordId (no
+# product codes).
+# Left blank on purpose: category (Product area is only "General medicines" or "Vaccines")
+# and description.
+#
+# How values were written:
+# - name: the brand from Trademark, without the form and strength (Ceporex Capsules 250mg ->
+#   Ceporex).
+# - manufacturer: GSK Pakistan, the name already in the database.
+# - dosageForm: from Trademark. Tablet(s) -> TABLET, Capsules -> CAPSULE, Syrup -> SYRUP,
+#   Suspension -> SUSPENSION.
+# - strength: from Generic, with a space before the unit (25mg -> 25 mg, 5mg/5ml -> 5 mg/5 ml).
+# - generic: as shown, except Levocetirizine dihydrochloride -> Levocetirizine Dihydrochloride
+#   and Cetirizine dihydrochloride -> Cetirizine Dihydrochloride (capitals only: the first
+#   matches the generic already in the database, the second matches how the page writes it for
+#   Zyrtec Syrup).
+#
+# Chosen: 20 single-ingredient rows whose form and strength are both shown.
+# Left out: combination products; rows without a clear form; Amoxil 500 mg, Augmentin 625 mg,
+# Ventolin Syrup and Calpol (already in the database as demo records); Capoten (a demo
+# record with that name exists under another manufacturer); vaccines.
+#
+# To verify later: Keppra is a UCB brand, listed here by GSK Pakistan; check who markets it
+# in Pakistan now. Lanoxin's strength (0.25 mg) is the only one listed for the tablet.
+name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,description,sourceCode,sourceRecordId,sourceUrl
+Atarax,Hydroxyzine Dihydrochloride,GSK Pakistan,,TABLET,25 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Ceporex,Cephalexin,GSK Pakistan,,CAPSULE,250 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Ceporex,Cephalexin,GSK Pakistan,,CAPSULE,500 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Ceporex,Cephalexin,GSK Pakistan,,SYRUP,250 mg/5 ml,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Cip Val,Ciprofloxacin Hydrochloride,GSK Pakistan,,TABLET,250 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Cip Val,Ciprofloxacin Hydrochloride,GSK Pakistan,,TABLET,500 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Fixval,Cefixime,GSK Pakistan,,CAPSULE,400 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Keppra,Levetiracetam,GSK Pakistan,,TABLET,250 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Keppra,Levetiracetam,GSK Pakistan,,TABLET,500 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Lamictal,Lamotrigine,GSK Pakistan,,TABLET,25 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Lamictal,Lamotrigine,GSK Pakistan,,TABLET,50 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Lamictal,Lamotrigine,GSK Pakistan,,TABLET,100 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Lanoxin,Digoxin,GSK Pakistan,,TABLET,0.25 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Xyzal,Levocetirizine Dihydrochloride,GSK Pakistan,,TABLET,5 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zentel,Albendazole,GSK Pakistan,,TABLET,200 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zentel,Albendazole,GSK Pakistan,,SUSPENSION,100 mg/5 ml,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zyloric,Allopurinol,GSK Pakistan,,TABLET,100 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zyloric,Allopurinol,GSK Pakistan,,TABLET,300 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zyrtec,Cetirizine Dihydrochloride,GSK Pakistan,,TABLET,10 mg,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
+Zyrtec,Cetirizine Dihydrochloride,GSK Pakistan,,SYRUP,5 mg/5 ml,,,,manufacturer-gsk-pk,,https://pk.gsk.com/en-pk/products/products-a-z/
