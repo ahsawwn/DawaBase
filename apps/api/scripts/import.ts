@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { ImportPlan, ImportService } from '../src/import/import.service';
 
-const USAGE = `Usage: pnpm --filter api run import <path-to-csv> [options]
+const USAGE = `Usage: pnpm --filter api run data:import <csv-path> [options]
 
 The path is relative to apps/api.
 
