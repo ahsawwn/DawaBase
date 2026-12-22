@@ -82,11 +82,14 @@ export class TranscriptionsController {
   @UseGuards(DeviceIdGuard)
   @ApiOperation({
     summary: 'Vote a reading up (1) or down (-1)',
-    description: 'One vote per device; voting again replaces the earlier vote.',
+    description:
+      'One vote per device; voting again replaces the earlier vote. ' +
+      'A device cannot vote on a reading it wrote.',
   })
   @ApiParam({ name: 'id', type: Number, description: 'Transcription id' })
   @ApiHeader({ ...DEVICE_HEADER_DOC, required: true })
   @ApiOkResponse({ type: VoteResultDto })
+  @ApiResponse({ status: 403, description: 'The reading was written by this device', type: ErrorResponseDto })
   @ApiResponse({ status: 404, description: 'Transcription not found', type: ErrorResponseDto })
   vote(
     @Param('id', ParseIntPipe) id: number,

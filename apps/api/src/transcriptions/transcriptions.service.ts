@@ -143,14 +143,17 @@ export class TranscriptionsService {
     return this.prisma.$transaction(async (tx) => {
       // Lock the reading so votes on it run one at a time; otherwise two
       // concurrent votes can each sum without the other and store a stale total.
-      const locked = await tx.$queryRaw<{ id: number }[]>`
-        SELECT t.id
+      const locked = await tx.$queryRaw<{ id: number; deviceId: string | null }[]>`
+        SELECT t.id, t."deviceId"
         FROM "PrescriptionTranscription" t
         JOIN "Prescription" p ON p.id = t."prescriptionId"
         WHERE t.id = ${transcriptionId}
           AND p.status::text IN (${Prisma.join(VISIBLE_STATUSES)})
         FOR UPDATE OF t`;
       if (locked.length === 0) throw transcriptionNotFound(transcriptionId);
+      if (isSameDevice(locked[0].deviceId, deviceId)) {
+        throw new ForbiddenException('You cannot vote on a reading you wrote');
+      }
 
       // One vote per device: a repeat vote replaces the earlier one.
       await tx.prescriptionTranscriptionVote.upsert({

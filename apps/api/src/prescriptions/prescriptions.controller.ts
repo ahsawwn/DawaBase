@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Post,
@@ -29,6 +31,16 @@ import type { Response } from 'express';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
 import { HttpCacheInterceptor } from '../common/interceptors/http-cache.interceptor';
 import { DeviceId, DeviceIdGuard } from '../common/device-id';
+import { AdminTokenGuard } from '../common/admin-token.guard';
+import { ModerationService } from './moderation.service';
+import {
+  DeletedDto,
+  ModeratePrescriptionDto,
+  ModerationResultDto,
+  OkDto,
+  ReportListResponseDto,
+  ReportPrescriptionDto,
+} from './dto/moderation.dto';
 import { PrescriptionsService } from './prescriptions.service';
 import { CreatePrescriptionDto } from './dto/create-prescription.dto';
 import { ListPrescriptionsDto } from './dto/list-prescriptions.dto';
@@ -49,10 +61,19 @@ const DEVICE_HEADER_DOC = {
   description: 'Anonymous id of the app install (8-128 chars: letters, digits, . _ -)',
 };
 
+const ADMIN_HEADER_DOC = {
+  name: 'X-Admin-Token',
+  required: true,
+  description: 'Must equal the ADMIN_TOKEN environment variable',
+};
+
 @ApiTags('prescriptions')
 @Controller('prescriptions')
 export class PrescriptionsController {
-  constructor(private readonly svc: PrescriptionsService) {}
+  constructor(
+    private readonly svc: PrescriptionsService,
+    private readonly moderation: ModerationService,
+  ) {}
 
   @Post()
   @UseGuards(DeviceIdGuard)
@@ -113,6 +134,22 @@ export class PrescriptionsController {
     return this.svc.list(dto);
   }
 
+  // Declared before GET :id, which would otherwise take "reports" as an id.
+  @Get('reports')
+  @UseGuards(AdminTokenGuard)
+  @ApiProduces('application/json')
+  @ApiOperation({
+    summary: 'Admin: the newest 50 reports with their prescriptions',
+    description: 'Includes rejected and archived prescriptions.',
+  })
+  @ApiHeader(ADMIN_HEADER_DOC)
+  @ApiOkResponse({ type: ReportListResponseDto })
+  @ApiResponse({ status: 403, description: 'Wrong or missing admin token', type: ErrorResponseDto })
+  @ApiResponse({ status: 500, description: 'ADMIN_TOKEN is not set on the server', type: ErrorResponseDto })
+  listReports(): Promise<ReportListResponseDto> {
+    return this.moderation.listReports();
+  }
+
   // Not cached: isMine depends on the X-Device-Id header, not on the URL.
   @Get(':id')
   @ApiProduces('application/json')
@@ -144,5 +181,62 @@ export class PrescriptionsController {
       'Cache-Control': 'public, max-age=86400',
     });
     res.send(bytes);
+  }
+
+  @Post(':id/report')
+  @UseGuards(DeviceIdGuard)
+  @ApiProduces('application/json')
+  @ApiOperation({
+    summary: 'Report a prescription to the moderators',
+    description: 'For example when personal details are visible or it is not a prescription.',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiHeader({ ...DEVICE_HEADER_DOC, required: true })
+  @ApiCreatedResponse({ type: OkDto })
+  @ApiResponse({ status: 400, description: 'Validation error', type: ErrorResponseDto })
+  @ApiResponse({ status: 404, description: 'Not found, rejected or archived', type: ErrorResponseDto })
+  report(
+    @Param('id', ParseIntPipe) id: number,
+    @DeviceId() deviceId: string,
+    @Body() dto: ReportPrescriptionDto,
+  ): Promise<OkDto> {
+    return this.moderation.report(id, deviceId, dto);
+  }
+
+  @Delete(':id')
+  @UseGuards(DeviceIdGuard)
+  @ApiProduces('application/json')
+  @ApiOperation({
+    summary: 'Delete your own upload',
+    description: 'Only the device that uploaded it. Removes the image, readings and comments too.',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiHeader({ ...DEVICE_HEADER_DOC, required: true })
+  @ApiOkResponse({ type: DeletedDto })
+  @ApiResponse({ status: 403, description: 'Uploaded by another device', type: ErrorResponseDto })
+  @ApiResponse({ status: 404, description: 'Not found', type: ErrorResponseDto })
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @DeviceId() deviceId: string,
+  ): Promise<DeletedDto> {
+    return this.moderation.deleteOwn(id, deviceId);
+  }
+
+  @Post(':id/moderate')
+  @HttpCode(200)
+  @UseGuards(AdminTokenGuard)
+  @ApiProduces('application/json')
+  @ApiOperation({ summary: 'Admin: approve, reject or archive a prescription' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiHeader(ADMIN_HEADER_DOC)
+  @ApiOkResponse({ type: ModerationResultDto })
+  @ApiResponse({ status: 403, description: 'Wrong or missing admin token', type: ErrorResponseDto })
+  @ApiResponse({ status: 404, description: 'Not found', type: ErrorResponseDto })
+  @ApiResponse({ status: 500, description: 'ADMIN_TOKEN is not set on the server', type: ErrorResponseDto })
+  moderate(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ModeratePrescriptionDto,
+  ): Promise<ModerationResultDto> {
+    return this.moderation.moderate(id, dto);
   }
 }
