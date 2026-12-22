@@ -50,6 +50,53 @@ Products have no page of their own, so use the index address as
 - Spreadsheet programs remove leading zeros from registration numbers.
   Format that column as text.
 
+### Fetching
+
+Only plain GET pages work without a session: `?page=N`, from 1 to 1,114 on
+2026-12-22, and `?category=`. Search and the company filter are POST forms
+that need a session token; batch 2 didn't use them. Pages 1-10 are almost
+all injections, infusions and vaccines; tablets and syrups appear further
+in (batch 2 used pages 150, 450, 600, 750 and 900). Page numbers shift as
+DRAP adds products, so record the registration number, not the page.
+
+## Batch 2 notes
+
+First accessed 2026-12-22: 16 pages, 320 products, fetched 3 seconds apart.
+
+- **Extracted:** `name`, `strength` and `dosageForm` from Product Name;
+  `generic` from the composition; `manufacturer` without its licence number;
+  `packSize`; `pricePkr`; `sourceRecordId` from Reg. Number.
+- **Left blank:** `category` (Category is a pricing group), `description`,
+  and Effective From (no column; batch 2's dates run from 01 Jul 2024 to
+  06 Oct 2026).
+- **Chosen:** 20 single-ingredient rows from `DML` companies with name, form,
+  strength, pack size and price all shown. Left out `DSL` companies; GSK,
+  Getz and Highnoon products (they have their own batches); combinations;
+  injections, infusions and vaccines; oral solutions (no matching dosage
+  form); rows without a strength.
+- Each row adds its company as a manufacturer, named as DRAP writes it, so
+  spelling and capitals vary between companies.
+
+Sample row:
+
+```csv
+Acozar,Losartan,AGP Limited,,TABLET,100 mg,10 tablets,415.22,,drap,082246,https://e.dra.gov.pk/public/price
+```
+
+**Spot-check next time:** that the price still matches (prices change, and
+Effective From isn't stored); pack sizes such as `2x10's`, which become 20;
+and modified-release tablets such as Glazid MR, which the schema can't mark.
+
+## Imports
+
+| Batch | Database | File | Rows | Verified |
+|-------|----------|------|------|----------|
+| 2, 2026-12-22 | Local development, import batches #691 and #692 | `apps/api/prisma/import/real-drap-002.csv` | 20 created; re-import 20 skipped | Acozar 100 mg, Arithro 250 mg, Lamify 1% cream |
+
+Batch and medicine IDs differ between databases, so import the same file on
+each database and verify rows there. Verification on one database does not
+carry over to another.
+
 ## Registered product registry
 
 <https://eapp.dra.gov.pk/WebProductIndex.php>: search by registration

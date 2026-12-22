@@ -24,6 +24,7 @@ source's guide.
 | `manufacturer-highnoon` | [manufacturer-highnoon.md](sources/manufacturer-highnoon.md) | Product pages; no prices |
 | `drap` | [drap.md](sources/drap.md) | Prices; the registry calls itself provisional |
 | `manufacturer-gsk-pk` | [manufacturer-gsk-pk.md](sources/manufacturer-gsk-pk.md) | Product list; no pack sizes or prices |
+| `manufacturer-getz` | [manufacturer-getz.md](sources/manufacturer-getz.md) | Product pages; no pack sizes or prices; 10-second crawl delay |
 
 The other registered sources have no guide yet:
 
@@ -31,7 +32,6 @@ The other registered sources have no guide yet:
 |--------|--------------------------|
 | `manufacturer-abbott-pk` | No product list found |
 | `manufacturer-pfizer-pk` | No product list checked |
-| `manufacturer-getz` | Site blocks automated access, so not checked |
 | `manufacturer-sanofi-pk` | Site didn't respond; the company is now Hoechst Pakistan |
 | `ppma` | Lists member companies; no products found |
 

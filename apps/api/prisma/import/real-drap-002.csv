@@ -1,0 +1,61 @@
+# Source: DRAP PharmaPrice Index, https://e.dra.gov.pk/public/price
+# sourceCode: drap (see docs/curation/sources/drap.md)
+# licenseType: government-published
+# Date accessed: 2026-12-22. Rows come from pages 150, 450, 600, 750 and 900 of the index
+# (https://e.dra.gov.pk/public/price?page=N); page numbers shift as DRAP adds products.
+# sourceUrl: the index's address on every row; products have no pages of their own.
+#
+# Fields visible on the page: Product Name (brand with form and strength), the composition
+# under it, Reg. Number, Manufacturer (with a DML or DSL licence number), Category, Pack Size,
+# Price and Effective From. Taken from all of them except Category and Effective From.
+# Left blank on purpose: category (DRAP's Category is a pricing group such as "Essential
+# Drugs", not a therapeutic class) and description. There is no column for Effective From;
+# the dates for these rows run from 01 Jul 2024 to 06 Oct 2026.
+#
+# How values were written:
+# - name: the brand from Product Name, without the form and strength, in title case when DRAP
+#   writes it in capitals (ACOZAR 100MG TABLET -> Acozar).
+# - manufacturer: as shown, without the licence number (Atco Laboratories Limited DML: 000188
+#   -> Atco Laboratories Limited). Only DML companies; DSL companies are left out until we
+#   know whether they are importers (see drap.md).
+# - dosageForm: from Product Name. Tablet(s)/Tabs -> TABLET, Capsule(s) -> CAPSULE, Dry
+#   Suspension and Powder for Oral Suspension -> SUSPENSION, Cream -> CREAM.
+# - strength: from the composition, with a space before the unit (100mg -> 100 mg).
+# - generic: the ingredient from the composition, without "as ..." salt notes and
+#   pharmacopoeia marks (USP, BP). The generic already in the database is reused for the same
+#   ingredient: Losartan Potassium -> Losartan, Amlodipine as Besylate -> Amlodipine,
+#   Cefixime (as trihydrate) -> Cefixime, Azithromycin (as dihydrate) -> Azithromycin.
+# - packSize: Pack Size with the count multiplied out and the unit spelled out (10's -> 10
+#   tablets, 1x10's -> 10 tablets, 2x10's -> 20 tablets, 50ml -> 50 ml, 15gram -> 15 g).
+# - pricePkr: Price for that pack, without "Rs" and commas (Rs 1,527.96 -> 1527.96).
+# - sourceRecordId: Reg. Number, with its leading zeros.
+#
+# Chosen: 20 single-ingredient rows from DML companies whose name, form, strength, pack size
+# and price are all shown. Left out: DSL companies; GSK, Getz and Highnoon products (their own
+# batches cover them); combinations; injections, infusions and vaccines; rows without a
+# strength.
+#
+# To verify later: DRAP's registry calls itself provisional; check prices against a pack or
+# the registry before verifying. Glazid MR is a modified-release tablet (the schema has no
+# field for that).
+name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,description,sourceCode,sourceRecordId,sourceUrl
+Acozar,Losartan,AGP Limited,,TABLET,100 mg,10 tablets,415.22,,drap,082246,https://e.dra.gov.pk/public/price
+Alavert,Loratadine,Hiranis Pharmaceuticals Pvt. Ltd.,,TABLET,10 mg,10 tablets,148.69,,drap,089010,https://e.dra.gov.pk/public/price
+Prosotec,Misoprostol,Atco Laboratories Limited,,TABLET,200 mcg,10 tablets,209.39,,drap,058356,https://e.dra.gov.pk/public/price
+Merstatin,Simvastatin,Martin Dow Marker Limited,,TABLET,10 mg,10 tablets,340.78,,drap,027808,https://e.dra.gov.pk/public/price
+Coatin,Atorvastatin,Bio-Labs(Pvt) Ltd,,TABLET,10 mg,10 tablets,276.91,,drap,083518,https://e.dra.gov.pk/public/price
+Omixim,Cefixime,The Searle Company Limited,,CAPSULE,200 mg,10 capsules,646.45,,drap,062442,https://e.dra.gov.pk/public/price
+Azatco,Azithromycin,Atco Laboratories Limited,,CAPSULE,250 mg,10 capsules,382.68,,drap,104142,https://e.dra.gov.pk/public/price
+Dragrel,Clopidogrel,MTI MEDICAL (PVT.) LTD,,TABLET,75 mg,10 tablets,324.68,,drap,112038,https://e.dra.gov.pk/public/price
+Arithro,Clarithromycin,Novamed Pharmaceuticals (Pvt.) Ltd,,TABLET,250 mg,10 tablets,495.57,,drap,043478,https://e.dra.gov.pk/public/price
+Glazid MR,Gliclazide,Novamed Pharmaceuticals (Pvt.) Ltd,,TABLET,60 mg,10 tablets,276.70,,drap,065748,https://e.dra.gov.pk/public/price
+Flectin,Fluoxetine HCl,Bryon Pharmaceuticals (Pvt.) Ltd,,CAPSULE,20 mg,10 capsules,131.63,,drap,026150,https://e.dra.gov.pk/public/price
+Corbis,Bisoprolol Fumarate,Efroze Chemical Industries Pvt. Ltd.,,TABLET,2.5 mg,30 tablets,147.05,,drap,036715,https://e.dra.gov.pk/public/price
+Bisonorm,Bisoprolol Fumarate,Ferozsons Laboratories Limited,,TABLET,5 mg,20 tablets,155.59,,drap,127860,https://e.dra.gov.pk/public/price
+Orgatam,Levetiracetam,Semos Pharmaceuticals PVT LTD,,TABLET,250 mg,30 tablets,1527.96,,drap,095886,https://e.dra.gov.pk/public/price
+Sofvasc,Amlodipine,Wilson's Pharmaceuticals,,TABLET,10 mg,30 tablets,746.85,,drap,020183,https://e.dra.gov.pk/public/price
+Aksovir,Hydroxychloroquine Sulphate,Akson Pharmaceuticals (Pvt) Ltd,,TABLET,200 mg,30 tablets,498.58,,drap,106264,https://e.dra.gov.pk/public/price
+Emaxy,Empagliflozin,Aspin Pharma,,TABLET,25 mg,30 tablets,3329.60,,drap,120369,https://e.dra.gov.pk/public/price
+Roxlit,Cefuroxime Axetil,Medimarker's Laboratories,,SUSPENSION,250 mg/5 ml,50 ml,553.98,,drap,100400,https://e.dra.gov.pk/public/price
+Aspracin,Azithromycin,Aspin Pharma,,SUSPENSION,200 mg/5 ml,15 ml,205.38,,drap,127978,https://e.dra.gov.pk/public/price
+Lamify,Terbinafine Hydrochloride,Ferozsons Laboratories Limited,,CREAM,1%,15 g,258.26,,drap,120138,https://e.dra.gov.pk/public/price
