@@ -8,6 +8,7 @@ import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/skeleton_list.dart';
 import '../providers/medicines_providers.dart';
 import '../widgets/medicine_list_tile.dart';
+import '../../../shared/widgets/staggered_entrance.dart';
 
 /// Search medicines by name, generic or manufacturer.
 class MedicineSearchScreen extends ConsumerStatefulWidget {
@@ -101,12 +102,15 @@ class _MedicineSearchScreenState extends ConsumerState<MedicineSearchScreen> {
                       ),
                     ),
                     Expanded(
-                      child: ListView.separated(
+                      child: StaggeredEntrance(
+                        child: ListView.separated(
                         padding: const EdgeInsets.fromLTRB(
                           DawaSpacing.lg, DawaSpacing.sm, DawaSpacing.lg, DawaSpacing.xl),
                         itemCount: page.items.length,
                         separatorBuilder: (_, _) => const SizedBox(height: DawaSpacing.sm),
-                        itemBuilder: (context, i) => MedicineListTile(medicine: page.items[i]),
+                        itemBuilder: (context, i) =>
+                            StaggeredItem(index: i, child: MedicineListTile(medicine: page.items[i])),
+                        ),
                       ),
                     ),
                   ],

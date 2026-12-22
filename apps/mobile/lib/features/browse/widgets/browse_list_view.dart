@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/skeleton_list.dart';
+import '../../../shared/widgets/staggered_entrance.dart';
 
 /// The body of a browse list screen (generics, categories, manufacturers):
 /// loading, error, empty, or the list with a name filter on top.
@@ -90,19 +91,24 @@ class _BrowseListViewState<T> extends State<BrowseListView<T>> {
                       icon: Icons.filter_list_off,
                       title: 'Nothing matches "${_filter.trim()}".',
                     )
-                  : ListView.separated(
-                      itemCount: shown.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final item = shown[index];
-                        final subtitle = widget.subtitleOf(item);
-                        return ListTile(
-                          title: Text(widget.nameOf(item)),
-                          subtitle: subtitle == null || subtitle.isEmpty ? null : Text(subtitle),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => widget.onTap(item),
-                        );
-                      },
+                  : StaggeredEntrance(
+                      child: ListView.separated(
+                        itemCount: shown.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final item = shown[index];
+                          final subtitle = widget.subtitleOf(item);
+                          return StaggeredItem(
+                            index: index,
+                            child: ListTile(
+                              title: Text(widget.nameOf(item)),
+                              subtitle: subtitle == null || subtitle.isEmpty ? null : Text(subtitle),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => widget.onTap(item),
+                            ),
+                          );
+                        },
+                      ),
                     ),
             ),
           ],

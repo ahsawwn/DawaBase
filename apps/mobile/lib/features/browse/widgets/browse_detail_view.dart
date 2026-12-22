@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design_tokens.dart';
+import '../../../shared/widgets/staggered_entrance.dart';
 import '../../generics/models/medicine_summary.dart';
 import '../../generics/widgets/medicine_summary_tile.dart';
 
@@ -33,45 +34,50 @@ class BrowseDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final lines = details.whereType<String>().where((d) => d.isNotEmpty);
-    return ListView(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(name, style: theme.textTheme.headlineSmall),
-              for (final line in lines) ...[
-                const SizedBox(height: 4),
-                Text(line, style: theme.textTheme.bodyMedium),
-              ],
-            ],
-          ),
-        ),
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: Text(
-            medicines.isEmpty ? sectionTitle : '$sectionTitle (${medicines.length})',
-            style: theme.textTheme.titleMedium,
-          ),
-        ),
-        if (medicines.isEmpty)
+    return StaggeredEntrance(
+      child: ListView(
+        children: [
           Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: theme.textTheme.headlineSmall),
+                for (final line in lines) ...[
+                  const SizedBox(height: 4),
+                  Text(line, style: theme.textTheme.bodyMedium),
+                ],
+              ],
+            ),
+          ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text(
-              emptyMessage,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.outline),
+              medicines.isEmpty ? sectionTitle : '$sectionTitle (${medicines.length})',
+              style: theme.textTheme.titleMedium,
             ),
-          )
-        else
-          for (final m in medicines)
+          ),
+          if (medicines.isEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, 0, DawaSpacing.lg, DawaSpacing.sm),
-              child: MedicineSummaryTile(medicine: m),
-            ),
-      ],
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                emptyMessage,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.outline),
+              ),
+            )
+          else
+            for (final (i, m) in medicines.indexed)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, 0, DawaSpacing.lg, DawaSpacing.sm),
+                child: StaggeredItem(
+                  index: i,
+                  child: MedicineSummaryTile(medicine: m),
+                ),
+              ),
+        ],
+      ),
     );
   }
 }
