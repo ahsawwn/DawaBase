@@ -58,6 +58,7 @@ duplicate medicines:
 | `strength` | With a space before the unit: `500 mg`, `120 mg/5 ml` |
 | `packSize` | `10 tablets`, `60 ml` |
 | `pricePkr` | Digits only, no `Rs` or commas: `1686.52` |
+| `category` | One of the categories in [categories.md](categories.md), chosen by the curator |
 
 **Use one row per medicine, not per pack.** Name, manufacturer, strength
 and form identify a medicine; pack size doesn't. If a source lists several

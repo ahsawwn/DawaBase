@@ -6,7 +6,7 @@
 # Fields visible on the pages: brand name, generic name, composition (strength and form) and
 # presentation (pack size). Taken from those fields only.
 # Left blank because the pages don't show them: pricePkr, sourceRecordId (no product codes).
-# Left blank on purpose: category (Highnoon's therapeutic areas don't match ours) and
+# Not taken from the source: category (Highnoon's therapeutic areas don't match ours) and
 # description (not copied).
 #
 # How values were written:
@@ -19,24 +19,26 @@
 #
 # Left out: Loprin 75 mg (already in the database), Kestine Liquid and Montit 5 mg chewable
 # (no clear form or no pack size shown).
+# Categories assigned by curator review 2026-12-23, not taken from the source. See
+# docs/curation/categories.md.
 name,generic,manufacturer,category,dosageForm,strength,packSize,pricePkr,description,sourceCode,sourceRecordId,sourceUrl
-Axesom,Esomeprazole,Highnoon Laboratories,,CAPSULE,20 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/axesom/
-Axesom,Esomeprazole,Highnoon Laboratories,,CAPSULE,40 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/axesom/
-Dlexet,Duloxetine,Highnoon Laboratories,,CAPSULE,20 mg,10 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/dlexet/
-Dlexet,Duloxetine,Highnoon Laboratories,,CAPSULE,30 mg,10 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/dlexet/
-Hilin,Pregabalin,Highnoon Laboratories,,CAPSULE,50 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/hilin/
-Hilin,Pregabalin,Highnoon Laboratories,,CAPSULE,75 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/hilin/
-Hilin,Pregabalin,Highnoon Laboratories,,CAPSULE,100 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/hilin/
-Hilin,Pregabalin,Highnoon Laboratories,,CAPSULE,150 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/hilin/
-Kestine,Ebastine,Highnoon Laboratories,,TABLET,10 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/kestine/
-Kestine,Ebastine,Highnoon Laboratories,,TABLET,20 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/kestine/
-Leviva,Levocetirizine Dihydrochloride,Highnoon Laboratories,,TABLET,5 mg,10 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/leviva/
-Leviva,Levocetirizine Dihydrochloride,Highnoon Laboratories,,SYRUP,2.5 mg/5 ml,60 ml,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/leviva/
-Loprin,Aspirin,Highnoon Laboratories,,TABLET,150 mg,30 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/loprin/
-Montit,Montelukast,Highnoon Laboratories,,TABLET,10 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/montit/
-Nebix,Nebivolol,Highnoon Laboratories,,TABLET,2.5 mg,20 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/nebix/
-Nebix,Nebivolol,Highnoon Laboratories,,TABLET,5 mg,20 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/nebix/
-Nebix,Nebivolol,Highnoon Laboratories,,TABLET,10 mg,20 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/nebix/
-Prostam,Tamsulosin HCl,Highnoon Laboratories,,CAPSULE,0.4 mg,28 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/prostam/
-Rabecid,Rabeprazole Sodium,Highnoon Laboratories,,TABLET,10 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/rabecid-2/
-Rabecid,Rabeprazole Sodium,Highnoon Laboratories,,TABLET,20 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/rabecid-2/
+Axesom,Esomeprazole,Highnoon Laboratories,Gastrointestinal,CAPSULE,20 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/axesom/
+Axesom,Esomeprazole,Highnoon Laboratories,Gastrointestinal,CAPSULE,40 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/axesom/
+Dlexet,Duloxetine,Highnoon Laboratories,Psychiatric,CAPSULE,20 mg,10 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/dlexet/
+Dlexet,Duloxetine,Highnoon Laboratories,Psychiatric,CAPSULE,30 mg,10 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/dlexet/
+Hilin,Pregabalin,Highnoon Laboratories,Neurological,CAPSULE,50 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/hilin/
+Hilin,Pregabalin,Highnoon Laboratories,Neurological,CAPSULE,75 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/hilin/
+Hilin,Pregabalin,Highnoon Laboratories,Neurological,CAPSULE,100 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/hilin/
+Hilin,Pregabalin,Highnoon Laboratories,Neurological,CAPSULE,150 mg,14 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/hilin/
+Kestine,Ebastine,Highnoon Laboratories,Antihistamine,TABLET,10 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/kestine/
+Kestine,Ebastine,Highnoon Laboratories,Antihistamine,TABLET,20 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/kestine/
+Leviva,Levocetirizine Dihydrochloride,Highnoon Laboratories,Antihistamine,TABLET,5 mg,10 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/leviva/
+Leviva,Levocetirizine Dihydrochloride,Highnoon Laboratories,Antihistamine,SYRUP,2.5 mg/5 ml,60 ml,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/leviva/
+Loprin,Aspirin,Highnoon Laboratories,Cardiovascular,TABLET,150 mg,30 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/loprin/
+Montit,Montelukast,Highnoon Laboratories,Respiratory,TABLET,10 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/montit/
+Nebix,Nebivolol,Highnoon Laboratories,Antihypertensive,TABLET,2.5 mg,20 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/nebix/
+Nebix,Nebivolol,Highnoon Laboratories,Antihypertensive,TABLET,5 mg,20 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/nebix/
+Nebix,Nebivolol,Highnoon Laboratories,Antihypertensive,TABLET,10 mg,20 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/nebix/
+Prostam,Tamsulosin HCl,Highnoon Laboratories,Urological,CAPSULE,0.4 mg,28 capsules,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/prostam/
+Rabecid,Rabeprazole Sodium,Highnoon Laboratories,Gastrointestinal,TABLET,10 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/rabecid-2/
+Rabecid,Rabeprazole Sodium,Highnoon Laboratories,Gastrointestinal,TABLET,20 mg,14 tablets,,,manufacturer-highnoon,,https://highnoon-labs.com/hi_products/rabecid-2/
