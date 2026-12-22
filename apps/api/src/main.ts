@@ -41,7 +41,7 @@ async function bootstrap() {
     .setContact('Ahsan', 'https://github.com/ahsan/dawabase', 'ahsawwn@gmail.com')
     .setLicense('MIT', 'https://opensource.org/licenses/MIT')
     .addServer('http://localhost:3000', 'local dev')
-    .addServer('https://dawabase-api.onrender.com', 'Production (Render)')
+    .addServer('https://dawabase-api-77zf.onrender.com', 'Production (Render)')
     .addTag('meta', 'API metadata')
     .addTag('health', 'Health and readiness')
     .addTag('medicines', 'Search and read medicines')
