@@ -44,9 +44,8 @@ per install (8–128 characters). It is not authentication. It only says
 "the same install did this", for votes, delete-own and `isMine`.
 
 - **No device id is ever returned.** Responses carry `isMine`, worked out
-  from the request's own header. The one exception is `verifiedBy`, the
-  first 8 characters of the verifier's id; the app shows "Verified by the
-  community" rather than that value.
+  from the request's own header. A verified reading's `verifiedBy` is the
+  fixed label `community`, and the app shows "Verified by the community".
 - **Path to accounts:** when pharmacist roles arrive (Phase 10 or later),
   a signed-in user's id replaces the device id in the same columns.
   Existing rows keep their device ids and are treated as anonymous.

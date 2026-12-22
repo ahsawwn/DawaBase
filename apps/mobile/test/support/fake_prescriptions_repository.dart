@@ -148,7 +148,7 @@ PrescriptionTranscription fakeReading({
       text: text,
       confidence: confidence,
       voteCount: voteCount,
-      verifiedBy: verifiedAt == null ? null : 'abcd1234',
+      verifiedBy: verifiedAt == null ? null : 'community',
       verifiedAt: verifiedAt,
       medicines: medicines,
       isMine: isMine,

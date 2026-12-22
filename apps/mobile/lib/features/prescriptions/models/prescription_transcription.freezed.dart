@@ -16,8 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PrescriptionTranscription {
 
- int get id; String get text;@JsonKey(unknownEnumValue: TranscriptionConfidence.medium) TranscriptionConfidence get confidence; int get voteCount;/// The first 8 characters of the verifying device's id. The app shows
-/// "Verified by the community" instead.
+ int get id; String get text;@JsonKey(unknownEnumValue: TranscriptionConfidence.medium) TranscriptionConfidence get confidence; int get voteCount;/// Always "community" once verified. The app shows "Verified by the
+/// community".
  String? get verifiedBy; DateTime? get verifiedAt; List<MedicineSummary> get medicines;/// Whether this install wrote it. Its author can't vote on or verify it.
  bool get isMine;/// Whether this install has voted on it. Only the readings list sends it.
  bool get hasMyVote;/// This install's vote: 1, -1, or null.
@@ -237,8 +237,8 @@ class _PrescriptionTranscription extends PrescriptionTranscription {
 @override final  String text;
 @override@JsonKey(unknownEnumValue: TranscriptionConfidence.medium) final  TranscriptionConfidence confidence;
 @override final  int voteCount;
-/// The first 8 characters of the verifying device's id. The app shows
-/// "Verified by the community" instead.
+/// Always "community" once verified. The app shows "Verified by the
+/// community".
 @override final  String? verifiedBy;
 @override final  DateTime? verifiedAt;
  final  List<MedicineSummary> _medicines;

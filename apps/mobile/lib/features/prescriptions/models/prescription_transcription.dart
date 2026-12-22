@@ -15,8 +15,8 @@ abstract class PrescriptionTranscription with _$PrescriptionTranscription {
     @JsonKey(unknownEnumValue: TranscriptionConfidence.medium) required TranscriptionConfidence confidence,
     required int voteCount,
 
-    /// The first 8 characters of the verifying device's id. The app shows
-    /// "Verified by the community" instead.
+    /// Always "community" once verified. The app shows "Verified by the
+    /// community".
     String? verifiedBy,
     DateTime? verifiedAt,
     @Default(<MedicineSummary>[]) List<MedicineSummary> medicines,

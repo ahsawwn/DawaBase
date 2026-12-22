@@ -18,8 +18,8 @@ export class TranscriptionSummaryDto {
 
   @ApiProperty({
     nullable: true,
-    example: 'a1b2c3d4',
-    description: 'First 8 characters of the verifying device id, or null',
+    example: 'community',
+    description: "Always 'community' once verified, null otherwise",
   })
   verifiedBy!: string | null;
 

@@ -11,7 +11,6 @@ describe('prescription reading (e2e)', () => {
   let jpeg: Buffer;
   let medicineIds: number[];
 
-  // Device ids differ in their first 8 characters, so verifiedBy tells them apart.
   const UPLOADER = 'uploader-0000-device';
   const READER_A = 'readera-0000-device';
   const READER_B = 'readerb-0000-device';
@@ -37,11 +36,11 @@ describe('prescription reading (e2e)', () => {
   const moderate = (id: number, action: string, token = ADMIN) =>
     http().post(`/v1/prescriptions/${id}/moderate`).set('X-Admin-Token', token).send({ action });
 
-  /** Never a device id in a response: only isMine, and verifiedBy's 8-char prefix. */
+  /** Never a device id, or any part of one, in a response: only isMine. */
   const expectNoDeviceIds = (body: unknown) => {
     const text = JSON.stringify(body);
     expect(text).not.toContain('"deviceId"');
-    for (const id of [UPLOADER, READER_A, READER_B, READER_C]) expect(text).not.toContain(id);
+    for (const id of [UPLOADER, READER_A, READER_B, READER_C]) expect(text).not.toContain(id.slice(0, 8));
   };
 
   beforeAll(async () => {
@@ -257,7 +256,7 @@ describe('prescription reading (e2e)', () => {
 
       const res = (await verify(first.id, READER_C).expect(200)).body;
       expect(res.prescription).toMatchObject({ id: fresh, status: 'VERIFIED', hasVerifiedReading: true });
-      expect(res.transcription).toMatchObject({ id: first.id, verifiedBy: READER_C.slice(0, 8) });
+      expect(res.transcription).toMatchObject({ id: first.id, verifiedBy: 'community' });
       expect(res.disclaimer).toBe(PRESCRIPTION_DISCLAIMER);
 
       const detail = (await http().get(`/v1/prescriptions/${fresh}`).expect(200)).body;

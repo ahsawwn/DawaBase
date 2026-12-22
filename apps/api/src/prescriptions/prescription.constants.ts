@@ -4,6 +4,12 @@ import { PrescriptionStatus } from '@prisma/client';
 export const PRESCRIPTION_DISCLAIMER =
   'Community reading only. NOT medical advice. Confirm with your doctor or pharmacist before acting on this.';
 
+/**
+ * Stored and returned as a reading's verifiedBy. Nothing about the verifying
+ * device is kept or shown.
+ */
+export const COMMUNITY_VERIFIER = 'community';
+
 /** Upload limit, checked by multer before the image is decoded. */
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 

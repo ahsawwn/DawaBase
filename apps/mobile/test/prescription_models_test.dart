@@ -15,7 +15,7 @@ final reading = <String, dynamic>{
   'text': 'Tab Panadol 500mg 1+0+1 x 5 days; Syp Calpol 5ml TDS',
   'confidence': 'HIGH',
   'voteCount': 1,
-  'verifiedBy': 'test-dev',
+  'verifiedBy': 'community',
   'verifiedAt': '2026-12-22T11:14:56.013Z',
   'medicines': [
     {'id': 17, 'name': 'Panadol', 'strength': '500 mg', 'dosageForm': 'TABLET', 'verified': false},

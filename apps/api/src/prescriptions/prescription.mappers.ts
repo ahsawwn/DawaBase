@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { COMMUNITY_VERIFIER } from './prescription.constants';
 import {
   PrescriptionSummaryDto,
   TranscriptionSummaryDto,
@@ -59,7 +60,8 @@ export function toTranscriptionSummary(
     text: t.text,
     confidence: t.confidence,
     voteCount: t.voteCount,
-    verifiedBy: t.verifiedBy,
+    // Rows verified before the label was fixed hold a device-id prefix.
+    verifiedBy: t.verifiedAt ? COMMUNITY_VERIFIER : null,
     verifiedAt: t.verifiedAt,
     medicines: t.medicines.map((link) => link.medicine),
     isMine: isSameDevice(t.deviceId, deviceId),

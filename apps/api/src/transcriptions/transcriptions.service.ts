@@ -8,6 +8,7 @@ import { Prisma, PrescriptionStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { TranscriptionSummaryDto } from '../prescriptions/dto/prescription-response.dto';
 import {
+  COMMUNITY_VERIFIER,
   PRESCRIPTION_DISCLAIMER,
   VISIBLE_STATUSES,
 } from '../prescriptions/prescription.constants';
@@ -215,7 +216,7 @@ export class TranscriptionsService {
         }
         await tx.prescriptionTranscription.update({
           where: { id: target.id },
-          data: { verifiedBy: deviceId.slice(0, 8), verifiedAt: new Date() },
+          data: { verifiedBy: COMMUNITY_VERIFIER, verifiedAt: new Date() },
         });
         await tx.prescription.update({
           where: { id: target.prescriptionId },
