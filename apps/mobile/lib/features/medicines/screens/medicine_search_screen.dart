@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,9 +7,9 @@ import '../../../shared/utils/dosage_form_format.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/skeleton_list.dart';
+import '../../../shared/widgets/staggered_entrance.dart';
 import '../providers/medicines_providers.dart';
 import '../widgets/medicine_list_tile.dart';
-import '../../../shared/widgets/staggered_entrance.dart';
 
 /// Search medicines by name, generic or manufacturer.
 class MedicineSearchScreen extends ConsumerStatefulWidget {
@@ -39,6 +40,11 @@ class _MedicineSearchScreenState extends ConsumerState<MedicineSearchScreen> {
     query.state = query.state.copyWith(q: text);
   }
 
+  void _clear() {
+    _controller.clear();
+    _onChanged('');
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -54,20 +60,10 @@ class _MedicineSearchScreenState extends ConsumerState<MedicineSearchScreen> {
           ],
         ),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(64),
+          preferredSize: const Size.fromHeight(48 + DawaSpacing.md),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: TextField(
-              controller: _controller,
-              onChanged: _onChanged,
-              textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(
-                hintText: 'Search by name, generic, or manufacturer',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
+            padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, 0, DawaSpacing.lg, DawaSpacing.md),
+            child: _SearchField(controller: _controller, onChanged: _onChanged, onClear: _clear),
           ),
         ),
       ),
@@ -94,11 +90,11 @@ class _MedicineSearchScreenState extends ConsumerState<MedicineSearchScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                      padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, DawaSpacing.xs, DawaSpacing.lg, 0),
                       child: Text(
                         'Showing ${page.items.length} of ${page.total} '
-                        '${page.total == 1 ? 'result' : 'results'}',
-                        style: theme.textTheme.bodySmall,
+                        '${page.total == 1 ? 'medicine' : 'medicines'}',
+                        style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
                       ),
                     ),
                     Expanded(
@@ -138,6 +134,46 @@ const searchDosageForms = [
   'OTHER',
 ];
 
+/// The search box: a filled pill with a search icon, and a clear button
+/// while there is text. Always 48dp tall.
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.controller, required this.onChanged, required this.onClear});
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    // Fill, pill shape and the 1.5px focused border come from the theme's
+    // InputDecorationTheme.
+    // Rebuilt on every change so the clear button exists only while there is
+    // text: an empty suffix would still reserve 48dp and cut off the hint.
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) => SizedBox(
+        height: 48,
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          textInputAction: TextInputAction.search,
+          textAlignVertical: TextAlignVertical.center,
+          decoration: InputDecoration(
+            hintText: 'Search medicines, generics, or brands',
+            // 14px so the whole hint fits on a 360dp-wide phone.
+            hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(color: DawaColors.of(context).textTertiary),
+            prefixIcon: const Icon(Icons.search),
+            contentPadding: EdgeInsets.zero,
+            suffixIcon: value.text.isEmpty
+                ? null
+                : IconButton(tooltip: 'Clear search', icon: const Icon(Icons.close), onPressed: onClear),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A horizontal row of dosage form chips: "All" plus [searchDosageForms].
 /// One is selected at a time; tapping the selected form goes back to "All".
 class DosageFormFilterBar extends ConsumerWidget {
@@ -155,11 +191,13 @@ class DosageFormFilterBar extends ConsumerWidget {
       height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        // Each chip has DawaSpacing.xs either side, so this lines the first
+        // pill up with the search bar's edge at DawaSpacing.lg.
+        padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.lg - DawaSpacing.xs),
         children: [
-          _FormChip(label: 'All', selected: selected == null, onTap: () => _select(ref, null)),
+          DosageFormChip(label: 'All', selected: selected == null, onTap: () => _select(ref, null)),
           for (final form in searchDosageForms)
-            _FormChip(
+            DosageFormChip(
               label: humanDosageForm(form),
               selected: selected == form,
               onTap: () => _select(ref, selected == form ? null : form),
@@ -170,26 +208,68 @@ class DosageFormFilterBar extends ConsumerWidget {
   }
 }
 
-class _FormChip extends StatelessWidget {
-  const _FormChip({required this.label, required this.selected, required this.onTap});
+/// One dosage form filter: a pill that turns teal when selected, fading
+/// between the two over 200ms.
+///
+/// The visible pill is 34dp tall, but the tap target is the bar's full
+/// 48dp height.
+class DosageFormChip extends StatelessWidget {
+  const DosageFormChip({super.key, required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
+  static const _duration = Duration(milliseconds: 200);
+
+  void _tap() {
+    HapticFeedback.selectionClick();
+    onTap();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: FilterChip(
-        label: Text(label),
-        selected: selected,
-        showCheckmark: false,
-        selectedColor: scheme.primary,
-        labelStyle: TextStyle(color: selected ? scheme.onPrimary : scheme.onSurfaceVariant),
-        side: BorderSide(color: selected ? scheme.primary : scheme.outlineVariant),
-        onSelected: (_) => onTap(),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = DawaColors.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      onTap: _tap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _tap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.xs, vertical: 7),
+          child: AnimatedContainer(
+            duration: _duration,
+            curve: Curves.easeOut,
+            decoration: ShapeDecoration(
+              color: selected ? scheme.primary : colors.surface2,
+              shape: const StadiumBorder(),
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: _tap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.lg, vertical: DawaSpacing.sm),
+                  child: AnimatedDefaultTextStyle(
+                    duration: _duration,
+                    curve: Curves.easeOut,
+                    style: theme.textTheme.labelLarge!.copyWith(
+                      color: selected ? scheme.onPrimary : colors.textSecondary,
+                    ),
+                    child: Text(label),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
