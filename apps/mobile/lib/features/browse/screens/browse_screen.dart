@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/design_tokens.dart';
+import '../../../shared/widgets/nav_card.dart';
+
 /// The Browse tab: entry points to the generic, category and manufacturer
 /// lists.
 class BrowseScreen extends StatelessWidget {
@@ -11,23 +14,26 @@ class BrowseScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Browse')),
       body: ListView(
+        padding: const EdgeInsets.all(DawaSpacing.lg),
         children: const [
           _BrowseTile(
             icon: Icons.science_outlined,
             title: 'Generics',
-            subtitle: 'Active ingredients and the brands that contain them',
+            subtitle: 'All generic compounds',
             location: '/generics',
           ),
+          SizedBox(height: DawaSpacing.md),
           _BrowseTile(
             icon: Icons.category_outlined,
             title: 'Categories',
-            subtitle: 'Medicines grouped by therapeutic use',
+            subtitle: 'Drug categories',
             location: '/categories',
           ),
+          SizedBox(height: DawaSpacing.md),
           _BrowseTile(
             icon: Icons.factory_outlined,
             title: 'Manufacturers',
-            subtitle: 'Pharmaceutical companies and their products',
+            subtitle: 'Pharmaceutical companies',
             location: '/manufacturers',
           ),
         ],
@@ -51,11 +57,11 @@ class _BrowseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return NavCard(
       leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
+      title: title,
+      subtitle: subtitle,
+      subtitleMaxLines: 1,
       onTap: () => context.push(location),
     );
   }

@@ -16,7 +16,8 @@ class GenericDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final generic = ref.watch(genericDetailProvider(id));
     return Scaffold(
-      appBar: AppBar(title: Text(generic.valueOrNull?.name ?? 'Generic')),
+      // No title: the name is the header, as on the medicine detail screen.
+      appBar: AppBar(),
       body: generic.when(
         loading: () => const DetailSkeleton.medicines(),
         error: (error, _) => ErrorState(

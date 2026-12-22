@@ -8,6 +8,7 @@ import '../../../core/design_tokens.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/utils/dosage_form_format.dart';
 import '../../../shared/widgets/error_state.dart';
+import '../../../shared/widgets/overline.dart';
 import '../../../shared/widgets/skeleton_list.dart';
 import '../models/medicine.dart';
 import '../models/medicine_preview.dart';
@@ -245,7 +246,7 @@ class _SectionCard extends StatelessWidget {
             if (title != null) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, DawaSpacing.md, DawaSpacing.lg, DawaSpacing.md),
-                child: _Overline(title!),
+                child: Overline(title!),
               ),
               const Divider(),
               const SizedBox(height: DawaSpacing.md),
@@ -256,19 +257,6 @@ class _SectionCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Small uppercase label text: 11sp, tracked, tertiary.
-class _Overline extends StatelessWidget {
-  const _Overline(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-        text.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: DawaColors.of(context).textTertiary),
-      );
 }
 
 /// A label over its value. Tappable rows (generic, manufacturer, category)
@@ -291,7 +279,7 @@ class _InfoRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Overline(label),
+                Overline(label),
                 const SizedBox(height: 2),
                 Text(value, style: theme.textTheme.bodyMedium),
               ],
@@ -331,7 +319,7 @@ class _Provenance extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, 0, DawaSpacing.lg, DawaSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [_Overline(label), const SizedBox(height: 2), value],
+            children: [Overline(label), const SizedBox(height: 2), value],
           ),
         );
 

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design_tokens.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/overline.dart';
 import '../../../shared/widgets/staggered_entrance.dart';
 import '../../generics/models/medicine_summary.dart';
 import '../../generics/widgets/medicine_summary_tile.dart';
@@ -33,48 +35,29 @@ class BrowseDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = DawaColors.of(context);
     final lines = details.whereType<String>().where((d) => d.isNotEmpty);
     return StaggeredEntrance(
       child: ListView(
+        // Top padding matches DetailSkeleton.medicines, so the header doesn't
+        // move when the data replaces the skeleton.
+        padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, DawaSpacing.lg, DawaSpacing.lg, DawaSpacing.xl),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: theme.textTheme.headlineSmall),
-                for (final line in lines) ...[
-                  const SizedBox(height: 4),
-                  Text(line, style: theme.textTheme.bodyMedium),
-                ],
-              ],
-            ),
-          ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Text(
-              medicines.isEmpty ? sectionTitle : '$sectionTitle (${medicines.length})',
-              style: theme.textTheme.titleMedium,
-            ),
-          ),
+          Text(name, style: theme.textTheme.headlineSmall),
+          for (final line in lines) ...[
+            const SizedBox(height: DawaSpacing.xs),
+            Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: colors.textSecondary)),
+          ],
+          const SizedBox(height: DawaSpacing.xl),
+          Overline(medicines.isEmpty ? sectionTitle : '$sectionTitle (${medicines.length})'),
+          const SizedBox(height: DawaSpacing.sm),
           if (medicines.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                emptyMessage,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.outline),
-              ),
-            )
+            EmptyState(icon: Icons.medication_outlined, title: emptyMessage)
           else
             for (final (i, m) in medicines.indexed)
               Padding(
-                padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, 0, DawaSpacing.lg, DawaSpacing.sm),
-                child: StaggeredItem(
-                  index: i,
-                  child: MedicineSummaryTile(medicine: m),
-                ),
+                padding: const EdgeInsets.only(bottom: DawaSpacing.sm),
+                child: StaggeredItem(index: i, child: MedicineSummaryTile(medicine: m)),
               ),
         ],
       ),

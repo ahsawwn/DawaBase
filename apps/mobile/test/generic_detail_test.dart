@@ -34,7 +34,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Paracetamol'), findsWidgets); // app bar and header
+    expect(find.text('Paracetamol'), findsOneWidget); // the header; the app bar has no title
     expect(find.text('Analgesic and antipyretic'), findsOneWidget);
     expect(find.text('Panadol'), findsOneWidget);
     expect(find.text('Calpol'), findsOneWidget);

@@ -16,7 +16,8 @@ class CategoryDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final category = ref.watch(categoryDetailProvider(id));
     return Scaffold(
-      appBar: AppBar(title: Text(category.valueOrNull?.name ?? 'Category')),
+      // No title: the name is the header, as on the medicine detail screen.
+      appBar: AppBar(),
       body: category.when(
         loading: () => const DetailSkeleton.medicines(),
         error: (error, _) => ErrorState(

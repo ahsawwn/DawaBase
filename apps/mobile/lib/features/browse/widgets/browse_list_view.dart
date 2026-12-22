@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/design_tokens.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_state.dart';
+import '../../../shared/widgets/nav_card.dart';
 import '../../../shared/widgets/skeleton_list.dart';
 import '../../../shared/widgets/staggered_entrance.dart';
 
@@ -63,14 +65,12 @@ class _BrowseListViewState<T> extends State<BrowseListView<T>> {
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, DawaSpacing.sm, DawaSpacing.lg, DawaSpacing.sm),
               child: TextField(
                 controller: _controller,
                 decoration: InputDecoration(
                   hintText: widget.filterHint,
                   prefixIcon: const Icon(Icons.filter_list),
-                  border: const OutlineInputBorder(),
-                  isDense: true,
                   suffixIcon: _filter.isEmpty
                       ? null
                       : IconButton(
@@ -93,17 +93,18 @@ class _BrowseListViewState<T> extends State<BrowseListView<T>> {
                     )
                   : StaggeredEntrance(
                       child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, DawaSpacing.sm, DawaSpacing.lg, DawaSpacing.xl),
                         itemCount: shown.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const SizedBox(height: DawaSpacing.sm),
                         itemBuilder: (context, index) {
                           final item = shown[index];
                           final subtitle = widget.subtitleOf(item);
                           return StaggeredItem(
                             index: index,
-                            child: ListTile(
-                              title: Text(widget.nameOf(item)),
-                              subtitle: subtitle == null || subtitle.isEmpty ? null : Text(subtitle),
-                              trailing: const Icon(Icons.chevron_right),
+                            child: NavCard(
+                              leading: NavCard.initialOf(widget.nameOf(item)),
+                              title: widget.nameOf(item),
+                              subtitle: subtitle,
                               onTap: () => widget.onTap(item),
                             ),
                           );
