@@ -14,7 +14,7 @@
     "db:seed": "prisma db seed",
     "seed:sources": "tsx prisma/seed-sources.ts",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "import": "tsx scripts/import.ts",
+    "data:import": "tsx scripts/import.ts",
     "verify": "tsx scripts/verify.ts"
   },
   "prisma": {

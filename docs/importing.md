@@ -7,11 +7,12 @@ through the CSV import pipeline described here.
 Run an import with:
 
 ```
-pnpm --filter api run import <path-to-csv>
+pnpm --filter api run data:import <path-to-csv>
 ```
 
-The `run` is required: without it, pnpm runs its own `import` command. The
-path is relative to `apps/api`, e.g. `prisma/import/demo.csv`.
+The script is called `data:import` because pnpm has a built-in `import`
+command of its own. The path is relative to `apps/api`, e.g.
+`prisma/import/demo.csv`.
 
 ## Options
 
@@ -25,7 +26,7 @@ path is relative to `apps/api`, e.g. `prisma/import/demo.csv`.
 Preview a file before importing it:
 
 ```
-pnpm --filter api run import prisma/import/demo.csv --dry-run --diff
+pnpm --filter api run data:import prisma/import/demo.csv --dry-run --diff
 ```
 
 ## File format

@@ -207,17 +207,17 @@ away with `verified: false` until a curator checks them.
 pnpm db:up
 pnpm --filter api exec prisma migrate deploy
 pnpm --filter api exec prisma db seed
-pnpm --filter api run import prisma/import/demo.csv --dry-run --diff   # preview
-pnpm --filter api run import prisma/import/demo.csv
+pnpm --filter api run data:import prisma/import/demo.csv --dry-run --diff   # preview
+pnpm --filter api run data:import prisma/import/demo.csv
 ```
 
 The 29 seed medicines have no source and are unverified: they are sample
 data, not checked facts. `demo.csv` matches the seed, so on a freshly seeded
 database every row is skipped. Don't mark demo medicines as verified.
 
-(`pnpm --filter api <script>` resolves to pnpm's own `import` subcommand,
-so these need the explicit `run`; the CSV path is relative to `apps/api`,
-since `--filter` changes the working directory there.)
+(The import script is called `data:import` because pnpm has a built-in
+`import` command of its own. The CSV path is relative to `apps/api`, since
+`--filter` changes the working directory there.)
 
 For current totals, including how many medicines are verified and where they
 came from, see `GET /v1/stats`; `GET /v1/imports` lists every import.

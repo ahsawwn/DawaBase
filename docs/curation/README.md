@@ -69,7 +69,7 @@ Every column is described in [importing.md](../importing.md).
 ## 3. Preview
 
 ```bash
-pnpm --filter api run import prisma/import/real-<source-code>-001.csv --dry-run --diff
+pnpm --filter api run data:import prisma/import/real-<source-code>-001.csv --dry-run --diff
 ```
 
 Nothing is written. Check that:
@@ -84,7 +84,7 @@ Have someone confirm the preview before you import.
 ## 4. Import
 
 ```bash
-pnpm --filter api run import prisma/import/real-<source-code>-001.csv --strict --batch-name "batch-1-<source-code>"
+pnpm --filter api run data:import prisma/import/real-<source-code>-001.csv --strict --batch-name "batch-1-<source-code>"
 ```
 
 `--strict` undoes the whole import if any row fails. Note the batch number
