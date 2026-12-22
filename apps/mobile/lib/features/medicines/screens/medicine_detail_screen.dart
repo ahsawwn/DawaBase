@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/dio_client.dart';
 import '../../../shared/formatters.dart';
+import '../../../shared/utils/dosage_form_format.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../models/medicine.dart';
 import '../providers/medicines_providers.dart';

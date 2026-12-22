@@ -11,6 +11,9 @@ class FakeMedicinesRepository extends MedicinesRepository {
   Future<Medicine> Function(int id)? onGetById;
   int searchCalls = 0;
 
+  /// The `dosageForm` of every [search] call, in order.
+  final dosageForms = <String?>[];
+
   @override
   Future<PaginatedMedicines> search({
     String? q,
@@ -22,6 +25,7 @@ class FakeMedicinesRepository extends MedicinesRepository {
     int offset = 0,
   }) {
     searchCalls++;
+    dosageForms.add(dosageForm);
     return onSearch!();
   }
 

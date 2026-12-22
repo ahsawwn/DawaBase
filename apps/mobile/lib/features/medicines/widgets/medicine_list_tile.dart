@@ -1,15 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/utils/dosage_form_format.dart';
 import '../models/medicine.dart';
-
-/// `TABLET` → `Tablet`. Every API dosage form is one word, so title-casing
-/// covers all of them, including any added later.
-String humanDosageForm(String dosageForm) {
-  if (dosageForm.isEmpty) return dosageForm;
-  final lower = dosageForm.toLowerCase().replaceAll('_', ' ');
-  return lower[0].toUpperCase() + lower.substring(1);
-}
 
 /// One medicine in the search results.
 class MedicineListTile extends StatelessWidget {

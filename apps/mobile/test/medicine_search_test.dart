@@ -37,15 +37,15 @@ void main() {
     expect(find.text('Nebix'), findsOneWidget);
     expect(find.text('5 mg · Tablet'), findsOneWidget);
     expect(find.text('✓ Verified'), findsOneWidget);
-    expect(find.textContaining(' of '), findsNothing);
+    expect(find.text('Showing 2 of 2 results'), findsOneWidget);
   });
 
-  testWidgets('shows "N of total" when there are more results', (tester) async {
+  testWidgets('shows "Showing N of total" when there are more results', (tester) async {
     await pumpSearch(
       tester,
       FakeMedicinesRepository(onSearch: () async => pageOf([fakeMedicine()], total: 49)),
     );
-    expect(find.text('1 of 49'), findsOneWidget);
+    expect(find.text('Showing 1 of 49 results'), findsOneWidget);
   });
 
   testWidgets('shows the error and retries', (tester) async {

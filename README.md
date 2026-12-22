@@ -58,6 +58,18 @@ pnpm dev:mobile
 
 ## Run the mobile app
 
+What the app does:
+
+- Search medicines by name, generic or manufacturer
+- Filter search results by dosage form (tablet, capsule, syrup and more)
+- Browse by generic, category or manufacturer: a generic lists every brand
+  that contains it, a category its medicines, a manufacturer its products
+- Medicine detail with its source link and verification status
+
+Browse and the dosage form filter are newer than the
+[v0.1.0 APK](https://github.com/ahsawwn/DawaBase/releases/tag/v0.1.0), which
+has search and detail only; build from source to try them.
+
 ```bash
 # Prereqs: Flutter SDK, a device/emulator, the API running on
 # localhost:3000 (via `pnpm dev:api` and `pnpm db:up`)
@@ -284,6 +296,7 @@ infra/
 - Phase 4 — import tooling, data sourcing policy, first real data (Highnoon) ✓
 - Phase 5 — Mobile app v1 (search + detail) ✓
 - Phase 6 — live API on Render, Android APK release (v0.1.0) ✓
+- Phase 7 — mobile browse screens (generics, categories, manufacturers) and dosage form filters ✓
 
 ## Contributing
 
