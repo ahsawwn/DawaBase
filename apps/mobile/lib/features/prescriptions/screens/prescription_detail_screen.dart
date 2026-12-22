@@ -13,6 +13,7 @@ import '../models/prescription_detail.dart';
 import '../models/prescription_transcription.dart';
 import '../providers/prescriptions_providers.dart';
 import '../widgets/disclaimer_banner.dart';
+import '../widgets/multiline_decoration.dart';
 import '../widgets/prescription_image.dart';
 import '../widgets/prescription_image_viewer.dart';
 import '../widgets/reading_card.dart';
@@ -431,7 +432,7 @@ class _CommentComposerState extends ConsumerState<_CommentComposer> {
             maxLines: 4,
             maxLength: 2000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Add a comment', counterText: ''),
+            decoration: multilineDecoration(context, hintText: 'Add a comment', counterText: ''),
             onSubmitted: (_) => _send(),
           ),
         ),
@@ -491,7 +492,7 @@ class _ReportDialogState extends State<_ReportDialog> {
             minLines: 2,
             maxLines: 4,
             maxLength: 500,
-            decoration: const InputDecoration(hintText: "What's wrong?"),
+            decoration: multilineDecoration(context, hintText: "What's wrong?"),
           ),
         ],
       ),

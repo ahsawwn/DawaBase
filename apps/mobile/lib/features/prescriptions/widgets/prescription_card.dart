@@ -90,13 +90,21 @@ class PrescriptionCard extends StatelessWidget {
                           fontWeight: needsReading ? FontWeight.w600 : null,
                         ),
                       ),
+                      // Under the text, not beside it: at large text sizes a
+                      // trailing badge leaves no room for the title.
+                      if (prescription.hasVerifiedReading) ...[
+                        const SizedBox(height: DawaSpacing.sm),
+                        // Shrinks, never clips, if even this column is too
+                        // narrow for it (2x text on a small phone).
+                        const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: VerifiedBadge(),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-                if (prescription.hasVerifiedReading) ...[
-                  const SizedBox(width: DawaSpacing.sm),
-                  const VerifiedBadge(),
-                ],
               ],
             ),
           ),

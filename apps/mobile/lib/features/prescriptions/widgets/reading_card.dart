@@ -73,10 +73,13 @@ class ReadingCard extends StatelessWidget {
               ),
             ] else ...[
               const SizedBox(height: DawaSpacing.sm),
-              Row(
+              // A Wrap, so on a narrow card (or with large text) the Verify
+              // button moves under the votes instead of overflowing.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   VoteControls(prescriptionId: prescriptionId, transcription: t),
-                  const Spacer(),
                   if (onVerify != null && !t.isMine)
                     TextButton.icon(
                       key: Key('verify-${t.id}'),

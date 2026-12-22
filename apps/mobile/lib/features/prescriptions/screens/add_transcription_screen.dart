@@ -10,6 +10,7 @@ import '../models/transcription_confidence.dart';
 import '../providers/prescriptions_providers.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/medicine_picker_sheet.dart';
+import '../widgets/multiline_decoration.dart';
 import '../widgets/prescription_image.dart';
 import '../widgets/prescription_image_viewer.dart';
 import '../widgets/reading_card.dart';
@@ -120,10 +121,7 @@ class _AddTranscriptionScreenState extends ConsumerState<AddTranscriptionScreen>
               maxLines: 12,
               maxLength: 5000,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                hintText: 'Type what you read in the prescription...',
-                alignLabelWithHint: true,
-              ),
+              decoration: multilineDecoration(context, hintText: 'Type what you read in the prescription...'),
             ),
             const SizedBox(height: DawaSpacing.md),
             const Overline('How sure are you?'),

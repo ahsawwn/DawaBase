@@ -10,6 +10,7 @@ import '../../../shared/widgets/overline.dart';
 import '../providers/image_source_picker.dart';
 import '../providers/prescriptions_providers.dart';
 import '../widgets/disclaimer_banner.dart';
+import '../widgets/multiline_decoration.dart';
 
 /// The confirmation ADR-0007 requires before any upload.
 const privacyConfirmation =
@@ -174,17 +175,18 @@ class _UploadPrescriptionScreenState extends ConsumerState<UploadPrescriptionScr
         maxLength: 200,
         minLines: 2,
         maxLines: 4,
-        decoration: const InputDecoration(
+        decoration: multilineDecoration(
+          context,
           labelText: 'Notes',
           hintText: 'e.g. The second line is hard to read',
         ),
       ),
       const SizedBox(height: DawaSpacing.sm),
-      Container(
-        decoration: BoxDecoration(
-          color: colors.surface2,
-          borderRadius: BorderRadius.circular(DawaRadius.lg),
-        ),
+      // A Material, not a colored box, so the tile's ink splash shows.
+      Material(
+        color: colors.surface2,
+        borderRadius: BorderRadius.circular(DawaRadius.lg),
+        clipBehavior: Clip.antiAlias,
         child: CheckboxListTile(
           key: const Key('privacy-checkbox'),
           value: _confirmed,
