@@ -135,7 +135,7 @@ const searchDosageForms = [
 ];
 
 /// The search box: a filled pill with a search icon, and a clear button
-/// while there is text. Always 48dp tall.
+/// while there is text. 48dp tall, growing only for very large text.
 class _SearchField extends StatelessWidget {
   const _SearchField({required this.controller, required this.onChanged, required this.onClear});
 
@@ -151,8 +151,8 @@ class _SearchField extends StatelessWidget {
     // text: an empty suffix would still reserve 48dp and cut off the hint.
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
-      builder: (context, value, _) => SizedBox(
-        height: 48,
+      builder: (context, value, _) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
         child: TextField(
           controller: controller,
           onChanged: onChanged,
@@ -187,13 +187,14 @@ class DosageFormFilterBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(medicineSearchQueryProvider.select((q) => q.dosageForm));
-    return SizedBox(
-      height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        // Each chip has DawaSpacing.xs either side, so this lines the first
-        // pill up with the search bar's edge at DawaSpacing.lg.
-        padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.lg - DawaSpacing.xs),
+    // Sized by its chips rather than a fixed height, so large text grows
+    // the row instead of clipping the labels.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      // Each chip has DawaSpacing.xs either side, so this lines the first
+      // pill up with the search bar's edge at DawaSpacing.lg.
+      padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.lg - DawaSpacing.xs),
+      child: Row(
         children: [
           DosageFormChip(label: 'All', selected: selected == null, onTap: () => _select(ref, null)),
           for (final form in searchDosageForms)
@@ -211,8 +212,8 @@ class DosageFormFilterBar extends ConsumerWidget {
 /// One dosage form filter: a pill that turns teal when selected, fading
 /// between the two over 200ms.
 ///
-/// The visible pill is 34dp tall, but the tap target is the bar's full
-/// 48dp height.
+/// The visible pill is 36dp tall, but the tap target is at least 48dp
+/// tall; both grow with large text.
 class DosageFormChip extends StatelessWidget {
   const DosageFormChip({super.key, required this.label, required this.selected, required this.onTap});
 
@@ -221,6 +222,11 @@ class DosageFormChip extends StatelessWidget {
   final VoidCallback onTap;
 
   static const _duration = Duration(milliseconds: 200);
+
+  /// What a screen reader says, e.g. "Filter by Tablet" (plus "selected"
+  /// from the selected flag). "All" isn't a form, so it reads "Show all
+  /// dosage forms".
+  String get semanticLabel => label == 'All' ? 'Show all dosage forms' : 'Filter by $label';
 
   void _tap() {
     HapticFeedback.selectionClick();
@@ -234,36 +240,40 @@ class DosageFormChip extends StatelessWidget {
     final colors = DawaColors.of(context);
     return Semantics(
       button: true,
+      // The selected flag makes screen readers add "selected" themselves.
       selected: selected,
-      label: label,
+      label: semanticLabel,
       onTap: _tap,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _tap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.xs, vertical: 7),
-          child: AnimatedContainer(
-            duration: _duration,
-            curve: Curves.easeOut,
-            decoration: ShapeDecoration(
-              color: selected ? scheme.primary : colors.surface2,
-              shape: const StadiumBorder(),
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: _tap,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.lg, vertical: DawaSpacing.sm),
-                  child: AnimatedDefaultTextStyle(
-                    duration: _duration,
-                    curve: Curves.easeOut,
-                    style: theme.textTheme.labelLarge!.copyWith(
-                      color: selected ? scheme.onPrimary : colors.textSecondary,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.xs, vertical: 6),
+            child: AnimatedContainer(
+              duration: _duration,
+              curve: Curves.easeOut,
+              decoration: ShapeDecoration(
+                color: selected ? scheme.primary : colors.surface2,
+                shape: const StadiumBorder(),
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: _tap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.lg, vertical: DawaSpacing.sm),
+                    child: AnimatedDefaultTextStyle(
+                      duration: _duration,
+                      curve: Curves.easeOut,
+                      style: theme.textTheme.labelLarge!.copyWith(
+                        color: selected ? scheme.onPrimary : colors.textSecondary,
+                      ),
+                      child: Text(label),
                     ),
-                    child: Text(label),
                   ),
                 ),
               ),

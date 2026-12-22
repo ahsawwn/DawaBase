@@ -38,7 +38,7 @@ void main() {
     for (final label in ['Injection', 'Inhaler', 'Cream', 'Drops', 'Sachet', 'Suspension', 'Other']) {
       await tester.dragUntilVisible(
         find.widgetWithText(DosageFormChip, label),
-        find.byType(ListView).first,
+        find.ancestor(of: find.text('All'), matching: find.byType(Scrollable)),
         const Offset(-100, 0),
       );
       expect(find.widgetWithText(DosageFormChip, label), findsOneWidget);
@@ -133,8 +133,18 @@ void main() {
     expect(isSelected(tester, 'Tablet'), isTrue);
     expect(
       tester.getSemantics(find.widgetWithText(DosageFormChip, 'Tablet')),
-      matchesSemantics(label: 'Tablet', isButton: true, hasSelectedState: true, isSelected: true, hasTapAction: true),
+      matchesSemantics(label: 'Filter by Tablet', isButton: true, hasSelectedState: true, isSelected: true, hasTapAction: true),
     );
     semantics.dispose();
+  });
+
+  testWidgets('at 2x text the chips grow instead of clipping their labels', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpSearch(tester);
+    final chip = tester.getRect(find.widgetWithText(DosageFormChip, 'Tablet'));
+    final label = tester.getRect(find.text('Tablet'));
+    expect(chip.height, greaterThan(48));
+    expect(chip.top <= label.top && label.bottom <= chip.bottom, isTrue, reason: 'label $label inside chip $chip');
   });
 }

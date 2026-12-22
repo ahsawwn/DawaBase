@@ -290,12 +290,19 @@ class _InfoRow extends StatelessWidget {
       ),
     );
     if (onTap == null) return row;
-    return InkWell(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap!();
-      },
-      child: row,
+    void tap() {
+      HapticFeedback.selectionClick();
+      onTap!();
+    }
+
+    return Semantics(
+      container: true,
+      button: true,
+      label: '$label: $value',
+      hint: 'Opens the ${label.toLowerCase()}',
+      onTap: tap,
+      excludeSemantics: true,
+      child: InkWell(onTap: tap, child: row),
     );
   }
 }
@@ -364,17 +371,23 @@ class _Link extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
-    return InkWell(
+    return Semantics(
+      link: true,
+      label: url,
       onTap: () => _open(context),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: DawaSpacing.xs),
-        child: Text(
-          url,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: color,
-                decoration: TextDecoration.underline,
-                decorationColor: color,
-              ),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _open(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: DawaSpacing.xs),
+          child: Text(
+            url,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: color,
+                  decoration: TextDecoration.underline,
+                  decorationColor: color,
+                ),
+          ),
         ),
       ),
     );
