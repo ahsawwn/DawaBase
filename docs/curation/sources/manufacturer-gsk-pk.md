@@ -66,6 +66,11 @@ Zyrtec,Cetirizine Dihydrochloride,GSK Pakistan,,TABLET,10 mg,,,,manufacturer-gsk
 Pakistan; Lanoxin lists one strength only; and, since nothing on the page
 shows pack sizes, find them elsewhere before filling `packSize`.
 
+## Categories
+
+The source doesn't give a usable category. Categories for this batch were
+curator-assigned on 2026-12-23. See [categories.md](../categories.md).
+
 ## Imports
 
 | Batch | Database | File | Rows | Verified |
