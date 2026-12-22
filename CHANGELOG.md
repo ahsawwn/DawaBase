@@ -26,6 +26,23 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Mobile: accessibility. Screen readers announce cards, filter chips, detail
   rows and links clearly, every control has a 48dp tap target, text and icons
   meet WCAG AA contrast in both themes, and layouts hold up at 2x text size.
+- API: community prescription reading. `POST /v1/prescriptions` takes a
+  photo of a prescription (JPEG or PNG, up to 5 MB, 10 uploads an hour per
+  IP). The image is turned upright, stripped of metadata and stored as a
+  JPEG of at most 1600 px. Anyone can add a reading that links medicines,
+  vote on readings and verify one, but not vote on or verify their own.
+  There are also comments, reports, and delete for the uploader. Every
+  list, detail and verify response carries a "NOT medical advice"
+  disclaimer (ADR-0007).
+- API: admin moderation with an `X-Admin-Token` header (`ADMIN_TOKEN`):
+  approve, reject or archive a prescription, and list reports. Rejected and
+  archived prescriptions disappear from the public endpoints.
+- Mobile: a Prescriptions tab. Browse the feed (All, Needs reading,
+  Verified), upload from the camera or gallery after confirming that
+  personal details are covered, zoom the image, add a reading, vote, verify,
+  comment and report. The disclaimer is on every prescription screen.
+- Mobile: an anonymous id per install marks your own uploads, readings and
+  votes. No accounts, and the API never returns any part of it.
 
 ### Changed
 
@@ -40,6 +57,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- API: rate limits counted every request as coming from Render's proxy, so
+  one busy client could throttle everyone. They now count per client.
+- API: error responses without an error name came back as `INTERNAL_ERROR`;
+  they are now named after the status, so a 429 reads `TOO_MANY_REQUESTS`.
 - Mobile: screens opened instantly with no transition, because the router
   didn't recognise the app's Material library. This affects the v0.1.0 APK.
 

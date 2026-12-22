@@ -82,20 +82,23 @@ model Medicine {
 
   // --- Phase 3: provenance ---
   sourceId       Int?
-  source         DataSource?  @relation(fields: [sourceId], references: [id])
+  source         DataSource? @relation(fields: [sourceId], references: [id])
   sourceUrl      String?
   sourceRecordId String?
 
   // --- Phase 3: verification ---
-  verified       Boolean      @default(false)
-  verifiedAt     DateTime?
-  verifiedBy     String?
+  verified   Boolean   @default(false)
+  verifiedAt DateTime?
+  verifiedBy String?
 
   // --- Phase 3: sync tracking ---
-  lastSyncedAt   DateTime?
+  lastSyncedAt DateTime?
 
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // --- Phase 9: prescription reading ---
+  prescriptionLinks PrescriptionMedicine[]
 
   @@unique([name, manufacturerId, strength, dosageForm])
   @@index([name])
@@ -138,7 +141,7 @@ model ImportBatch {
   sourceId        Int?
   source          DataSource?       @relation(fields: [sourceId], references: [id])
   filename        String
-  label           String?           // optional human label for the batch
+  label           String? // optional human label for the batch
   status          ImportBatchStatus @default(PENDING)
   startedAt       DateTime          @default(now())
   completedAt     DateTime?
@@ -151,4 +154,120 @@ model ImportBatch {
 
   @@index([status])
   @@index([startedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Phase 9: community prescription reading (ADR-0007)
+// ---------------------------------------------------------------------------
+
+enum PrescriptionStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  ARCHIVED
+}
+
+enum TranscriptionConfidence {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model Prescription {
+  id                      Int                         @id @default(autoincrement())
+  deviceId                String?
+  status                  PrescriptionStatus          @default(PENDING)
+  city                    String?
+  notes                   String?
+  verifiedTranscriptionId Int?                        @unique
+  verifiedTranscription   PrescriptionTranscription?  @relation("VerifiedTranscription", fields: [verifiedTranscriptionId], references: [id], onDelete: SetNull)
+  image                   PrescriptionImage?
+  transcriptions          PrescriptionTranscription[] @relation("PrescriptionTranscriptions")
+  comments                PrescriptionComment[]
+  reports                 PrescriptionReport[]
+  createdAt               DateTime                    @default(now())
+  updatedAt               DateTime                    @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([deviceId])
+}
+
+model PrescriptionImage {
+  id             Int          @id @default(autoincrement())
+  prescriptionId Int          @unique
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  bytes          Bytes
+  contentType    String       @default("image/jpeg")
+  width          Int
+  height         Int
+  sizeBytes      Int
+  createdAt      DateTime     @default(now())
+}
+
+model PrescriptionTranscription {
+  id             Int                             @id @default(autoincrement())
+  prescriptionId Int
+  prescription   Prescription                    @relation("PrescriptionTranscriptions", fields: [prescriptionId], references: [id], onDelete: Cascade)
+  deviceId       String?
+  text           String                          @db.Text
+  confidence     TranscriptionConfidence         @default(MEDIUM)
+  voteCount      Int                             @default(0)
+  verifiedBy     String?
+  verifiedAt     DateTime?
+  medicines      PrescriptionMedicine[]
+  votes          PrescriptionTranscriptionVote[]
+  createdAt      DateTime                        @default(now())
+  updatedAt      DateTime                        @updatedAt
+
+  verifiedOf Prescription? @relation("VerifiedTranscription")
+
+  @@index([prescriptionId])
+  @@index([voteCount])
+}
+
+model PrescriptionTranscriptionVote {
+  id              Int                       @id @default(autoincrement())
+  transcriptionId Int
+  transcription   PrescriptionTranscription @relation(fields: [transcriptionId], references: [id], onDelete: Cascade)
+  deviceId        String
+  vote            Int
+  createdAt       DateTime                  @default(now())
+
+  @@unique([transcriptionId, deviceId])
+  @@index([transcriptionId])
+}
+
+model PrescriptionComment {
+  id             Int          @id @default(autoincrement())
+  prescriptionId Int
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  deviceId       String?
+  text           String       @db.Text
+  createdAt      DateTime     @default(now())
+
+  @@index([prescriptionId])
+}
+
+model PrescriptionMedicine {
+  id              Int                       @id @default(autoincrement())
+  transcriptionId Int
+  transcription   PrescriptionTranscription @relation(fields: [transcriptionId], references: [id], onDelete: Cascade)
+  medicineId      Int
+  medicine        Medicine                  @relation(fields: [medicineId], references: [id])
+  createdAt       DateTime                  @default(now())
+
+  @@unique([transcriptionId, medicineId])
+  @@index([medicineId])
+}
+
+model PrescriptionReport {
+  id             Int          @id @default(autoincrement())
+  prescriptionId Int
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  deviceId       String?
+  reason         String
+  createdAt      DateTime     @default(now())
+
+  @@index([prescriptionId])
 }

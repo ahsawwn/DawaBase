@@ -72,5 +72,9 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>DawaBase uses the camera to photograph prescriptions for community reading.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>DawaBase reads prescriptions from your photo library for community reading.</string>
 </dict>
 </plist>

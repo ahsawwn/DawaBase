@@ -8,6 +8,8 @@ import 'package:dawabase/features/manufacturers/providers/manufacturers_provider
 import 'package:dawabase/features/medicines/providers/medicines_providers.dart';
 import 'package:dawabase/features/medicines/screens/medicine_search_screen.dart';
 import 'package:dawabase/features/medicines/widgets/medicine_list_tile.dart';
+import 'package:dawabase/features/prescriptions/models/prescription_comment.dart';
+import 'package:dawabase/features/prescriptions/providers/prescriptions_providers.dart';
 import 'package:dawabase/main.dart';
 import 'package:dawabase/shared/widgets/nav_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,9 +19,29 @@ import 'package:material_ui/material_ui.dart';
 import 'medicine_detail_test.dart' show fullMedicine;
 import 'support/fake_browse_repositories.dart';
 import 'support/fake_medicines_repository.dart';
+import 'support/fake_prescriptions_repository.dart';
 
 /// Every screen of the app, by route.
-const _screens = ['/', '/medicine/306', '/browse', '/generics', '/generics/3', '/categories/1', '/manufacturers/4'];
+const _screens = [
+  '/',
+  '/medicine/306',
+  '/browse',
+  '/generics',
+  '/generics/3',
+  '/categories/1',
+  '/manufacturers/4',
+  '/prescriptions',
+  '/prescriptions/1',
+  '/prescriptions/upload',
+  '/prescriptions/1/transcribe',
+];
+
+final _verifiedReading = fakeReading(
+  id: 1,
+  verifiedAt: DateTime.utc(2026, 12, 22, 12),
+  medicines: [fakeSummary(id: 17, name: 'Panadol', verified: true)],
+);
+final _otherReading = fakeReading(id: 2, text: 'Tab Panadol 500mg twice daily', voteCount: 3, myVote: 1);
 
 Future<void> _pumpAt(WidgetTester tester, String location) async {
   await tester.pumpWidget(
@@ -49,6 +71,25 @@ Future<void> _pumpAt(WidgetTester tester, String location) async {
                 fakeSummary(id: 18, name: 'Calpol'),
               ],
             ),
+          ),
+        ),
+        prescriptionsRepositoryProvider.overrideWithValue(
+          FakePrescriptionsRepository(
+            onList: (_) async => feedOf([
+              fakePrescription(id: 2, transcriptionCount: 2, hasVerifiedReading: true),
+              fakePrescription(id: 1),
+            ]),
+            onDetail: (id) async => fakeDetail(
+              id: id,
+              verified: _verifiedReading,
+              transcriptions: [_verifiedReading, _otherReading],
+              commentsCount: 1,
+              isMine: true,
+            ),
+            onTranscriptions: (_) async => [_verifiedReading, _otherReading],
+            onComments: (_) async => [
+              PrescriptionComment(id: 1, text: 'Looks like 5 days', isMine: false, createdAt: DateTime.now()),
+            ],
           ),
         ),
         categoriesRepositoryProvider.overrideWithValue(
