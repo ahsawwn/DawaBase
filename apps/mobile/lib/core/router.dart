@@ -12,6 +12,7 @@ import '../features/manufacturers/screens/manufacturers_list_screen.dart';
 import '../features/medicines/models/medicine_preview.dart';
 import '../features/medicines/screens/medicine_detail_screen.dart';
 import '../features/medicines/screens/medicine_search_screen.dart';
+import '../features/prescriptions/screens/prescriptions_feed_screen.dart';
 import 'main_shell.dart';
 
 /// The app's routes.
@@ -19,6 +20,7 @@ import 'main_shell.dart';
 /// Tabs, inside [MainShell] with the bottom navigation bar:
 /// - `/` → medicine search
 /// - `/browse` → browse hub
+/// - `/prescriptions` → community prescription feed
 ///
 /// Detail screens, on the root navigator so they cover the bottom bar:
 /// - `/medicine/:id` → medicine detail
@@ -48,6 +50,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/browse',
                 builder: (context, state) => const BrowseScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/prescriptions',
+                builder: (context, state) => const PrescriptionsFeedScreen(),
               ),
             ],
           ),
