@@ -118,7 +118,7 @@ void main() {
 
     await tester.tap(find.text('Panadol'));
     await tester.pumpAndSettle();
-    expect(find.text('Manufacturer'), findsOneWidget); // a medicine detail info row
+    expect(find.text('MANUFACTURER'), findsOneWidget); // a medicine detail info row
   });
 
   testWidgets('back from a detail screen returns to the Browse tab', (tester) async {

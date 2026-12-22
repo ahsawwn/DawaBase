@@ -53,13 +53,12 @@ void main() {
     expect(find.text('Gastrointestinal'), findsOneWidget);
     expect(find.text('14 capsules'), findsOneWidget);
     expect(find.text('Rs. 245.50'), findsOneWidget);
-    expect(find.text('Verified'), findsOneWidget);
-    expect(find.text('by ahsan on 2026-12-22'), findsOneWidget);
+    expect(find.text('Verified by ahsan on 2026-12-22'), findsOneWidget);
 
     // The provenance card and footer start below the fold; ListView builds them on scroll.
     await tester.scrollUntilVisible(find.text('https://highnoon-labs.com/hi_products/axesom/'), 200);
     expect(find.text('https://highnoon-labs.com/'), findsOneWidget);
-    const footer = 'Data source: Highnoon Laboratories. See github.com/ahsawwn/DawaBase.';
+    const footer = 'Data from Highnoon Laboratories · github.com/ahsawwn/DawaBase';
     await tester.scrollUntilVisible(find.text(footer), 200);
     expect(find.text(footer), findsOneWidget);
   });
@@ -70,7 +69,11 @@ void main() {
       FakeMedicinesRepository(onGetById: (_) async => fullMedicine.copyWith(verified: false)),
     );
     expect(find.text('Axesom'), findsWidgets);
-    expect(find.text('Verified'), findsNothing);
+    expect(find.textContaining('Verified by'), findsNothing);
+    expect(
+      find.text('Not yet verified by a curator. Check the source before relying on it.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows the error view when loading fails', (tester) async {

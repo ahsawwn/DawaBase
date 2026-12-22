@@ -70,7 +70,7 @@ void main() {
     await tester.tap(find.text('Nebix'));
     await tester.pumpAndSettle();
     expect(container.read(routerProvider).state.uri.path, '/medicine/7');
-    expect(find.text('Generic'), findsOneWidget);
+    expect(find.text('GENERIC'), findsOneWidget);
     expect(find.text('Nebivolol'), findsOneWidget);
   });
 }
