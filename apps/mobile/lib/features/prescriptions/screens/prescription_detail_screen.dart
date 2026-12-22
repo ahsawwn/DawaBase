@@ -17,7 +17,7 @@ import '../widgets/prescription_image.dart';
 import '../widgets/prescription_image_viewer.dart';
 import '../widgets/reading_card.dart';
 
-enum _MenuAction { addReading, delete }
+enum _MenuAction { addReading, report, delete }
 
 /// One prescription: its photo, the disclaimer, the verified reading, the
 /// other readings with votes, and comments.
@@ -61,6 +61,19 @@ class PrescriptionDetailScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _report(BuildContext context, WidgetRef ref) async {
+    final reason = await showDialog<String>(context: context, builder: (_) => const _ReportDialog());
+    if (reason == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(prescriptionsRepositoryProvider).report(id, reason);
+      // Nothing changes on screen: moderators decide, the reporter isn't told.
+      messenger.showSnackBar(const SnackBar(content: Text('Reported. Our team will review.')));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(ApiException.from(e).message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(prescriptionDetailProvider(id));
@@ -75,10 +88,12 @@ class PrescriptionDetailScreen extends ConsumerWidget {
               tooltip: 'More actions',
               onSelected: (action) => switch (action) {
                 _MenuAction.addReading => _addReading(context),
+                _MenuAction.report => _report(context, ref),
                 _MenuAction.delete => _delete(context, ref),
               },
               itemBuilder: (_) => [
                 const PopupMenuItem(value: _MenuAction.addReading, child: Text('Add a reading')),
+                const PopupMenuItem(value: _MenuAction.report, child: Text('Report this prescription')),
                 if (isMine) const PopupMenuItem(value: _MenuAction.delete, child: Text('Delete')),
               ],
             ),
@@ -107,6 +122,36 @@ class _Body extends ConsumerWidget {
 
   final PrescriptionDetail detail;
   final VoidCallback onAddReading;
+
+  Future<void> _verify(BuildContext context, WidgetRef ref, int transcriptionId) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Verify this reading?'),
+        content: const Text(
+          'Are you sure this is the correct reading of the prescription? This marks the reading as verified.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          FilledButton(
+            key: const Key('confirm-verify'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Verify'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(prescriptionsRepositoryProvider).verify(transcriptionId);
+      refreshPrescription(ref, detail.id);
+      ref.invalidate(prescriptionsFeedProvider);
+      messenger.showSnackBar(const SnackBar(content: Text('Marked as the verified reading')));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(ApiException.from(e).message)));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -199,7 +244,11 @@ class _Body extends ConsumerWidget {
           _SectionTitle(verifiedId == null ? 'Readings (${others.length})' : 'Other readings (${others.length})'),
           const SizedBox(height: DawaSpacing.sm),
           for (final t in others) ...[
-            ReadingCard(prescriptionId: detail.id, transcription: t),
+            ReadingCard(
+              prescriptionId: detail.id,
+              transcription: t,
+              onVerify: () => _verify(context, ref, t.id),
+            ),
             const SizedBox(height: DawaSpacing.sm),
           ],
         ];
@@ -229,6 +278,8 @@ class _Body extends ConsumerWidget {
               ]
             : [for (final c in list) _CommentTile(comment: c)],
       ),
+      const SizedBox(height: DawaSpacing.md),
+      _CommentComposer(prescriptionId: detail.id),
     ];
   }
 }
@@ -317,6 +368,141 @@ class _CommentTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Add a comment" and a send button, under the comments.
+class _CommentComposer extends ConsumerStatefulWidget {
+  const _CommentComposer({required this.prescriptionId});
+
+  final int prescriptionId;
+
+  @override
+  ConsumerState<_CommentComposer> createState() => _CommentComposerState();
+}
+
+class _CommentComposerState extends ConsumerState<_CommentComposer> {
+  final _text = TextEditingController();
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _text.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final text = _text.text.trim();
+    if (text.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    try {
+      await ref.read(prescriptionsRepositoryProvider).addComment(widget.prescriptionId, text);
+      _text.clear();
+      ref.invalidate(prescriptionCommentsProvider(widget.prescriptionId));
+      ref.invalidate(prescriptionDetailProvider(widget.prescriptionId));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ApiException.from(e).message)));
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canSend = _text.text.trim().isNotEmpty && !_sending;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: TextField(
+            key: const Key('comment-field'),
+            controller: _text,
+            enabled: !_sending,
+            minLines: 1,
+            maxLines: 4,
+            maxLength: 2000,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(hintText: 'Add a comment', counterText: ''),
+            onSubmitted: (_) => _send(),
+          ),
+        ),
+        const SizedBox(width: DawaSpacing.sm),
+        IconButton.filled(
+          key: const Key('send-comment'),
+          onPressed: canSend ? _send : null,
+          tooltip: 'Send comment',
+          icon: _sending
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.send),
+        ),
+      ],
+    );
+  }
+}
+
+/// Asks why the prescription should be reviewed (5-500 characters) and
+/// returns the reason, or null if cancelled.
+class _ReportDialog extends StatefulWidget {
+  const _ReportDialog();
+
+  @override
+  State<_ReportDialog> createState() => _ReportDialogState();
+}
+
+class _ReportDialogState extends State<_ReportDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _reason.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reason = _reason.text.trim();
+    return AlertDialog(
+      title: const Text('Report this prescription'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text("For example: personal details are visible, or it isn't a prescription."),
+          const SizedBox(height: DawaSpacing.md),
+          TextField(
+            key: const Key('report-reason'),
+            controller: _reason,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            maxLength: 500,
+            decoration: const InputDecoration(hintText: "What's wrong?"),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        FilledButton(
+          key: const Key('submit-report'),
+          onPressed: reason.length >= 5 ? () => Navigator.of(context).pop(reason) : null,
+          child: const Text('Report'),
+        ),
+      ],
     );
   }
 }

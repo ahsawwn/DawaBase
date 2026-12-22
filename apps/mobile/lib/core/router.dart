@@ -12,6 +12,7 @@ import '../features/manufacturers/screens/manufacturers_list_screen.dart';
 import '../features/medicines/models/medicine_preview.dart';
 import '../features/medicines/screens/medicine_detail_screen.dart';
 import '../features/medicines/screens/medicine_search_screen.dart';
+import '../features/prescriptions/screens/add_transcription_screen.dart';
 import '../features/prescriptions/screens/prescription_detail_screen.dart';
 import '../features/prescriptions/screens/prescriptions_feed_screen.dart';
 import '../features/prescriptions/screens/upload_prescription_screen.dart';
@@ -31,6 +32,7 @@ import 'main_shell.dart';
 /// - `/manufacturers` → manufacturer list; `/manufacturers/:id` → manufacturer detail
 /// - `/prescriptions/upload` → upload a prescription photo
 /// - `/prescriptions/:id` → prescription detail
+/// - `/prescriptions/:id/transcribe` → add a reading
 ///
 /// A non-numeric id in a detail route redirects to that resource's list
 /// (or to `/` for medicines).
@@ -94,6 +96,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             _id(state) == null ? '/prescriptions' : null,
         pageBuilder: (context, state) =>
             _page(state, PrescriptionDetailScreen(id: _id(state)!)),
+      ),
+      GoRoute(
+        path: '/prescriptions/:id/transcribe',
+        redirect: (context, state) =>
+            _id(state) == null ? '/prescriptions' : null,
+        pageBuilder: (context, state) =>
+            _page(state, AddTranscriptionScreen(prescriptionId: _id(state)!)),
       ),
       GoRoute(
         path: '/generics',
