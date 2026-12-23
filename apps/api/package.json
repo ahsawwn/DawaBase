@@ -16,6 +16,7 @@
     "test": "jest --config ./test/jest-unit.json",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "data:import": "tsx scripts/import.ts",
+    "data:refresh": "tsx scripts/refresh.ts",
     "verify": "tsx scripts/verify.ts"
   },
   "prisma": {
