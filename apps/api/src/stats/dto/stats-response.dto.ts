@@ -69,4 +69,19 @@ export class StatsResponseDto {
 
   @ApiProperty({ type: LastImportDto, nullable: true })
   lastImport!: LastImportDto | null;
+
+  @ApiProperty({
+    example: 0,
+    description: 'Medicines never synced, or not synced for SYNC_STALE_DAYS (default 30)',
+  })
+  staleCount!: number;
+
+  @ApiProperty({
+    type: Date,
+    nullable: true,
+    description:
+      'When the latest successful import batch finished, from any source. Prices refresh only from ' +
+      'price-bearing sources (DRAP, imported by hand), so this says nothing about price freshness.',
+  })
+  lastRefreshAt!: Date | null;
 }

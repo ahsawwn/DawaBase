@@ -49,6 +49,9 @@ jobs:
       - name: Typecheck
         run: pnpm --filter api exec tsc --noEmit -p tsconfig.json
 
+      - name: Unit tests (source adapters)
+        run: pnpm --filter api test
+
       - name: Seed test database
         run: pnpm --filter api exec prisma db seed
 

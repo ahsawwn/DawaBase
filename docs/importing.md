@@ -4,6 +4,34 @@ DawaBase ships with 29 demo medicines that have no source and are
 unverified (see the Seeding note in the README). Real data comes in
 through the CSV import pipeline described here.
 
+## Automated refresh
+
+Getz Pharma, GSK Pakistan and Highnoon Laboratories have source adapters
+([ADR-0008](decisions/0008-data-refresh-policy.md)). An adapter reads the
+source's pages and writes the same CSV a curator would, which then goes
+through this import pipeline:
+
+```
+pnpm --filter api run data:refresh --source=manufacturer-getz --health    # health check only
+pnpm --filter api run data:refresh --source=manufacturer-getz --dry-run   # what the import would do
+pnpm --filter api run data:refresh --source=manufacturer-getz             # refresh
+pnpm --filter api run data:refresh --all                                  # every adapter
+```
+
+A refresh is **update-only**: it updates medicines already imported from
+that source and never creates new ones. Products the source lists but the
+database doesn't have are reported as "new on source"; add them with a
+curated CSV. Columns the source doesn't provide, such as `category`, are
+copied from the stored record, so a refresh never clears them. The CSV is
+written to the OS temp folder, or to `REFRESH_OUT_DIR`.
+
+These three sources publish no prices, so a refresh confirms the catalogue
+but doesn't update prices. Prices come from DRAP, which is still imported
+by hand.
+
+Everything below is the manual path: for sources without an adapter, for
+new products, and for one-off imports.
+
 Run an import with:
 
 ```

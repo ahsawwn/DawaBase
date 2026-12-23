@@ -63,6 +63,27 @@ void main() {
     expect(find.text(footer), findsOneWidget);
   });
 
+  testWidgets('shows a freshness badge under Last synced', (tester) async {
+    final recent = DateTime.now().toUtc().subtract(const Duration(days: 2)).toIso8601String();
+    await pumpDetail(
+      tester,
+      FakeMedicinesRepository(onGetById: (_) async => fullMedicine.copyWith(lastSyncedAt: recent)),
+    );
+    await tester.scrollUntilVisible(find.text('Synced 2 days ago'), 200);
+    expect(find.text('Synced 2 days ago'), findsOneWidget);
+  });
+
+  testWidgets('warns when the data is older than 30 days', (tester) async {
+    final old = DateTime.now().toUtc().subtract(const Duration(days: 40)).toIso8601String();
+    await pumpDetail(
+      tester,
+      FakeMedicinesRepository(onGetById: (_) async => fullMedicine.copyWith(lastSyncedAt: old)),
+    );
+    const warning = 'Data may be stale (last synced 40 days ago)';
+    await tester.scrollUntilVisible(find.text(warning), 200);
+    expect(find.text(warning), findsOneWidget);
+  });
+
   testWidgets('shows no verified chip for an unverified medicine', (tester) async {
     await pumpDetail(
       tester,

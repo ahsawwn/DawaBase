@@ -39,13 +39,28 @@ Prices aren't shown, so leave `pricePkr` blank. Use the brand's page as
   for example, covers more than `Antihypertensive`. Leave `category` blank
   unless the match is clear.
 
-**TODO:** only the Loprin page has been checked. Confirm that other brand
-pages use the same layout.
+The 10 brand pages behind batch 1 were checked on 2026-12-23 and use the
+same layout: Brand Name, Generic Name, Composition and Presentation
+headings. The Presentation wording varies (`2 x 7's`, `14 's`, `pack of 30
+tablets`), so check pack sizes on new brands.
 
 ## Categories
 
 The source doesn't give a usable category. Categories for this batch were
 curator-assigned on 2026-12-23. See [categories.md](../categories.md).
+
+## Automated refresh
+
+This source has an adapter, [`manufacturer-highnoon.adapter.ts`](../../../apps/api/src/adapters/manufacturer-highnoon.adapter.ts).
+It reads the brand-page sitemap, then the brand pages of medicines already imported, 10 seconds apart, and updates only medicines already imported
+([ADR-0008](../../decisions/0008-data-refresh-policy.md)):
+
+```bash
+pnpm --filter api run data:refresh --source=manufacturer-highnoon --dry-run
+```
+
+New products it finds are reported, not imported; add them here with a
+curated CSV.
 
 ## Imports
 

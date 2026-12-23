@@ -27,6 +27,8 @@ describe('GET /v1/stats (e2e)', () => {
       byCategory: [],
       byDosageForm: [],
       lastImport: null,
+      staleCount: 0,
+      lastRefreshAt: null,
     });
   });
 
@@ -42,6 +44,8 @@ describe('GET /v1/stats (e2e)', () => {
     expect(sum(stats.byDosageForm)).toBe(total);
     expect(stats.byDosageForm[0].form).toBe('TABLET');
     expect(stats.lastImport).toBeNull();
+    // Demo medicines were never synced from a source.
+    expect(stats).toMatchObject({ staleCount: total, lastRefreshAt: null });
   });
 
   it('after an import: counts the source, the verified row and the last batch', async () => {
@@ -71,7 +75,11 @@ describe('GET /v1/stats (e2e)', () => {
         recordsCreated: 2,
         recordsUpdated: 0,
       },
+      // The two imported medicines were just synced.
+      staleCount: before.medicines,
     });
+    const batch = await ctx.prisma.importBatch.findUniqueOrThrow({ where: { id: result.batchId } });
+    expect(stats.lastRefreshAt).toBe(batch.completedAt!.toISOString());
     expect(stats.bySource).toContainEqual({
       sourceCode: 'drap',
       sourceName: 'Drug Regulatory Authority of Pakistan',
@@ -79,6 +87,22 @@ describe('GET /v1/stats (e2e)', () => {
     });
     expect(stats.byCategory).toContainEqual({ categoryName: null, count: 2 });
     expect(stats.byDosageForm).toContainEqual({ form: 'PATCH', count: 1 });
+  });
+
+  it('GET /v1/medicines?stale=true: never synced, or synced before SYNC_STALE_DAYS', async () => {
+    const list = async (query: string) =>
+      (await request(ctx.app.getHttpServer()).get(`/v1/medicines?limit=100${query}`).expect(200)).body;
+    await ctx.prisma.medicine.updateMany({
+      where: { name: 'Stats B' },
+      data: { lastSyncedAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) },
+    });
+    const all = await list('');
+    const stale = await list('&stale=true');
+    expect(stale.total).toBe(all.total - 1);
+    expect(stale.items.map((m: { name: string }) => m.name)).toContain('Stats B');
+    expect(stale.items.map((m: { name: string }) => m.name)).not.toContain('Stats A');
+    expect((await list('&stale=true&q=Stats')).items.map((m: { name: string }) => m.name)).toEqual(['Stats B']);
+    expect((await list('&stale=false')).total).toBe(all.total);
   });
 
   it('serves repeat requests from the cache', async () => {

@@ -70,6 +70,14 @@ export class ListMedicinesDto {
   @IsInt()
   sourceId?: number;
 
+  /** Only `stale=true` filters; any other value is ignored. */
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === 'true' || value === true,
+  )
+  @IsBoolean()
+  stale?: boolean;
+
   @IsOptional()
   @IsString()
   source?: string;

@@ -179,6 +179,7 @@ search, browse, filters and community prescription reading.
 ### Checks and tests
 
 ```bash
+pnpm --filter api test                      # unit tests (source adapters)
 pnpm --filter api test:e2e                  # needs the seeded dev database
 
 cd apps/mobile
@@ -203,6 +204,8 @@ away with `verified: false` until a curator checks them.
   verified medicines
 - [Import format](docs/importing.md) — CSV columns, dedup rules and import
   options
+- [ADR-0008](docs/decisions/0008-data-refresh-policy.md) — automated refresh
+  from sources with adapters
 
 ### Seeding and importing data
 
@@ -224,6 +227,27 @@ database every row is skipped. Don't mark demo medicines as verified.
 
 For current totals, including how many medicines are verified and where they
 came from, see `GET /v1/stats`; `GET /v1/imports` lists every import.
+
+## Data refresh
+
+Sources with automated adapters (Getz Pharma, GSK Pakistan, Highnoon
+Laboratories) refresh weekly via GitHub Actions. Run a refresh manually:
+
+```bash
+pnpm --filter api run data:refresh --source=manufacturer-getz
+```
+
+Health check a source without importing:
+
+```bash
+pnpm --filter api run data:refresh --source=manufacturer-getz --health
+```
+
+A refresh only updates medicines already imported; new products are
+reported, not added. Freshness is exposed on `/v1/sources` (`lastFetchedAt`,
+`healthStatus`) and `/v1/stats` (`staleCount`, `lastRefreshAt`). These
+sources publish no prices, so a recent refresh doesn't mean prices are
+current. See [ADR-0008](docs/decisions/0008-data-refresh-policy.md).
 
 ## Deploy
 

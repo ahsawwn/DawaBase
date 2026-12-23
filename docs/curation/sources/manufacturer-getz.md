@@ -68,6 +68,19 @@ need another source.
 The source doesn't give a usable category. Categories for this batch were
 curator-assigned on 2026-12-23. See [categories.md](../categories.md).
 
+## Automated refresh
+
+This source has an adapter, [`manufacturer-getz.adapter.ts`](../../../apps/api/src/adapters/manufacturer-getz.adapter.ts).
+It reads the Pakistan product list, then the product pages of medicines already imported, 10 seconds apart, and updates only medicines already imported
+([ADR-0008](../../decisions/0008-data-refresh-policy.md)):
+
+```bash
+pnpm --filter api run data:refresh --source=manufacturer-getz --dry-run
+```
+
+New products it finds are reported, not imported; add them here with a
+curated CSV.
+
 ## Imports
 
 | Batch | Database | File | Rows | Verified |

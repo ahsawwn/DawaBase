@@ -6,6 +6,20 @@ How real medicines get into DawaBase. The rules behind these steps are in
 Above all: **if the source doesn't show it, leave it out.** Ten correct
 medicines are worth more than hundreds of doubtful ones.
 
+## Refresh or manual import?
+
+- **Updating medicines already imported, from a source with an adapter**
+  (`automated: true` on `GET /v1/sources`; today Getz, GSK and Highnoon):
+  run `pnpm --filter api run data:refresh --source=<code>`. Read the report:
+  "new on source" and "missing from source" need a curator.
+- **Anything else** (a source without an adapter, new products from any
+  source, or a one-off correction): build a CSV by hand and import it with
+  `pnpm --filter api run data:import`, following the steps below.
+
+Refresh never creates medicines, so new products always go through the
+manual steps, including choosing a category. See
+[ADR-0008](../decisions/0008-data-refresh-policy.md).
+
 ## 1. Check the source
 
 The source needs to be in the registry (`GET /v1/sources`) and to meet the
