@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { staleWhere } from '../common/freshness';
 import { PrismaService } from '../prisma/prisma.service';
 import { PaginatedResponse } from '../common/dto/paginated.dto';
 import { ListMedicinesDto, MEDICINE_SORT_FIELDS } from './dto/list-medicines.dto';
@@ -45,6 +46,8 @@ export class MedicinesService {
     if (dto.verified !== undefined) where.verified = dto.verified;
     if (dto.sourceId !== undefined) where.sourceId = dto.sourceId;
     if (dto.source !== undefined) where.source = { code: dto.source };
+    // AND, because staleWhere and the text search both use OR.
+    if (dto.stale === true) where.AND = [staleWhere()];
 
     const [medicines, total] = await this.prisma.$transaction([
       this.prisma.medicine.findMany({

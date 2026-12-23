@@ -37,6 +37,12 @@ export class MedicinesController {
   @ApiQuery({ name: 'verified', required: false, type: Boolean, description: 'Filter by verification state' })
   @ApiQuery({ name: 'sourceId', required: false, type: Number, description: 'Filter by DataSource id' })
   @ApiQuery({ name: 'source', required: false, description: 'Filter by DataSource code' })
+  @ApiQuery({
+    name: 'stale',
+    required: false,
+    type: Boolean,
+    description: 'stale=true: only medicines never synced, or not synced for SYNC_STALE_DAYS (default 30)',
+  })
   @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Page size (1-100, default 20)' })
   @ApiQuery({ name: 'offset', required: false, type: Number, description: 'Page offset (default 0)' })
   @ApiQuery({
