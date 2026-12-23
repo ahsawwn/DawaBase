@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/design_tokens.dart';
 import '../../../shared/formatters.dart';
+import '../../../shared/sync_freshness.dart';
 import '../../../shared/utils/dosage_form_format.dart';
 import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/overline.dart';
@@ -321,6 +322,7 @@ class _Provenance extends StatelessWidget {
     final sourceUrl = medicine.sourceUrl;
     final recordId = medicine.sourceRecordId;
     final synced = formatDate(medicine.lastSyncedAt);
+    final freshness = syncFreshness(medicine.lastSyncedAt);
 
     Widget field(String label, Widget value) => Padding(
           padding: const EdgeInsets.fromLTRB(DawaSpacing.lg, 0, DawaSpacing.lg, DawaSpacing.md),
@@ -346,8 +348,59 @@ class _Provenance extends StatelessWidget {
         if (sourceUrl != null) field('Product page', _Link(url: sourceUrl)),
         if (recordId != null)
           field('Record ID', SelectableText(recordId, style: theme.textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'))),
-        if (synced != null) field('Last synced', Text(synced, style: theme.textTheme.bodyMedium)),
+        if (synced != null)
+          field(
+            'Last synced',
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(synced, style: theme.textTheme.bodyMedium),
+                if (freshness != null) ...[
+                  const SizedBox(height: DawaSpacing.xs),
+                  _FreshnessBadge(freshness),
+                ],
+              ],
+            ),
+          ),
       ],
+    );
+  }
+}
+
+/// A small pill under "Last synced": neutral when recent, amber when stale.
+class _FreshnessBadge extends StatelessWidget {
+  const _FreshnessBadge(this.freshness);
+
+  final SyncFreshness freshness;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = DawaColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final color = freshness.stale ? colors.warning : colors.success;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: DawaSpacing.md, vertical: DawaSpacing.xs),
+      decoration: BoxDecoration(
+        // Blended over the card color like the status banner, to keep AA contrast.
+        color: Color.alphaBlend(
+          color.withValues(alpha: dark ? 0.18 : 0.08),
+          Theme.of(context).colorScheme.surfaceContainer,
+        ),
+        borderRadius: BorderRadius.circular(DawaRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(freshness.stale ? Icons.history : Icons.sync, size: 16, color: color),
+          const SizedBox(width: DawaSpacing.xs),
+          Flexible(
+            child: Text(
+              freshness.label,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
