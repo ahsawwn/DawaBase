@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { ImportBatchStatus, Prisma } from '@prisma/client';
+import { staleWhere } from '../common/freshness';
 import { PrismaService } from '../prisma/prisma.service';
 import { StatsResponseDto } from './dto/stats-response.dto';
 
@@ -9,7 +10,7 @@ export class StatsService {
 
   async get(): Promise<StatsResponseDto> {
     // One snapshot, so the breakdowns always add up to the total.
-    const [medicines, verified, sources, unsourced, categories, uncategorised, forms, lastImport] =
+    const [medicines, verified, sources, unsourced, categories, uncategorised, forms, lastImport, staleCount, lastRefresh] =
       await this.prisma.$transaction(
         [
           this.prisma.medicine.count(),
@@ -39,6 +40,11 @@ export class StatsService {
               recordsCreated: true,
               recordsUpdated: true,
             },
+          }),
+          this.prisma.medicine.count({ where: staleWhere() }),
+          this.prisma.importBatch.aggregate({
+            where: { status: ImportBatchStatus.SUCCEEDED },
+            _max: { completedAt: true },
           }),
         ],
         { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
@@ -70,6 +76,8 @@ export class StatsService {
       byCategory: largestFirst(byCategory, (c) => c.categoryName),
       byDosageForm: largestFirst(byDosageForm, (f) => f.form),
       lastImport,
+      staleCount,
+      lastRefreshAt: lastRefresh._max.completedAt ?? null,
     };
   }
 }

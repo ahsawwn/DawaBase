@@ -36,6 +36,15 @@ One concern per commit. Lowercase subject, no trailing period.
 - Run `pnpm db:up` before starting the API.
 - Run `pnpm --filter api exec prisma generate` after schema changes.
 
+## Adding a data source
+
+Follow the [curation guide](docs/curation/README.md) and
+[ADR-0006](docs/decisions/0006-data-sourcing-policy.md). When adding a new
+source, if it has a stable HTML listing, add an adapter in
+`apps/api/src/adapters/` with unit tests against trimmed pages in
+`apps/api/test/fixtures/`. Otherwise use manual CSV import. See
+[ADR-0008](docs/decisions/0008-data-refresh-policy.md).
+
 ## Who to ask
 
 - Maintainer: Ahsan (@ahsawwn)

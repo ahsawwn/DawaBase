@@ -38,6 +38,9 @@ Planned, not started:
   verification of what is already imported.
 - **Admin panel:** a web interface for importing and verifying medicines,
   instead of the CLI.
+- **DRAP adapter:** automated, monthly price refresh from DRAP's price
+  index, the only price-bearing source so far
+  ([ADR-0008](decisions/0008-data-refresh-policy.md)).
 - **Play Store release:** a permanently signed build, published to the
   Play Store.
 

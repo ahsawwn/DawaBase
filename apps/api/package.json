@@ -13,8 +13,10 @@
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
     "seed:sources": "tsx prisma/seed-sources.ts",
+    "test": "jest --config ./test/jest-unit.json",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "data:import": "tsx scripts/import.ts",
+    "data:refresh": "tsx scripts/refresh.ts",
     "verify": "tsx scripts/verify.ts"
   },
   "prisma": {
@@ -30,6 +32,7 @@
     "@nestjs/throttler": "^5.2.0",
     "@prisma/client": "^5.22.0",
     "cache-manager": "^5.7.6",
+    "cheerio": "^1.2.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "compression": "^1.7.4",

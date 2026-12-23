@@ -71,6 +71,19 @@ shows pack sizes, find them elsewhere before filling `packSize`.
 The source doesn't give a usable category. Categories for this batch were
 curator-assigned on 2026-12-23. See [categories.md](../categories.md).
 
+## Automated refresh
+
+This source has an adapter, [`manufacturer-gsk-pk.adapter.ts`](../../../apps/api/src/adapters/manufacturer-gsk-pk.adapter.ts).
+It reads the Products A-Z page (one request), and updates only medicines already imported
+([ADR-0008](../../decisions/0008-data-refresh-policy.md)):
+
+```bash
+pnpm --filter api run data:refresh --source=manufacturer-gsk-pk --dry-run
+```
+
+New products it finds are reported, not imported; add them here with a
+curated CSV.
+
 ## Imports
 
 | Batch | Database | File | Rows | Verified |

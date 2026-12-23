@@ -1,0 +1,54 @@
+name: Data Refresh
+
+# Weekly refresh of the sources that have adapters (ADR-0008). Update-only:
+# it never creates medicines. GitHub may start scheduled runs late (15+
+# minutes) or skip them on busy days; GET /v1/sources (healthStatus WARN)
+# shows when a run was missed.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # every Monday 06:00 UTC
+  workflow_dispatch: # manual trigger from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      REFRESH_OUT_DIR: ${{ runner.temp }}/refresh
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api exec prisma generate
+      - run: mkdir -p "$REFRESH_OUT_DIR"
+
+      - name: Run refresh
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          SYNC_STALE_DAYS: '30'
+        run: pnpm --filter api run data:refresh --all
+
+      - name: Upload CSVs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refresh-csvs-${{ github.run_id }}
+          path: ${{ runner.temp }}/refresh/dawabase-refresh-*.csv
+          if-no-files-found: ignore
+          retention-days: 30
