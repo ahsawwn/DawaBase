@@ -2,7 +2,8 @@
 
 Tools that turn large public medicine lists into CSV files for the existing
 importer (`pnpm --filter api run data:import`). The DRAP Pharmaceutical
-Product Price Index is the first source (Phase 14).
+Product Price Index is the first source (Phase 14). Two online pharmacies,
+Dawaai and DVAGO, add clinical text and images (Phase 15, local only).
 
 This package is separate from the API. It never writes to Postgres itself:
 every medicine reaches DawaBase through a CSV part and `data:import`, so the
@@ -15,6 +16,9 @@ CSV path and the Phase 13 refresh adapters are unchanged.
 crawl  →  raw pages (gzipped HTML) + raw_products   (staging.db)
 normalize  →  normalized_products, conflicts, match_log
 export  →  CSV parts of 500 rows  →  data:import, one batch per part
+
+pharmacy crawl  →  raw pages + enrichment_records + images   (staging.db, images/)
+match  →  DRAP registration and DawaBase generic per record, generic_texts
 ```
 
 ## Where the data goes
@@ -28,7 +32,7 @@ data/catalog/
   raw/<source>/<yyyy-mm-dd>/page-NNNN.html.gz   raw snapshots, gzipped
   raw/<source>/<yyyy-mm-dd>/meta.json           url, status, bytes, sha256 per page
   normalized/<source>-<yyyy-mm-dd>.jsonl        normalized rows, one per line
-  images/<source>/<brand-slug>/<sha1>.<ext>     images (Phase 15; empty for now)
+  images/<source>/<brand-slug>/<sha1>.jpg       product images, at most 800 px, JPEG q80
   staging.db                                    SQLite staging database
   exports/<run>/dawabase-<source>-<date>-part-NNN.csv
 ```
@@ -48,13 +52,19 @@ there's no native module to build. Tables:
 | `normalized_products` | raw row after normalization, with confidence and why it was or wasn't exported |
 | `conflicts` | thing a curator may want to review: packs not chosen, manufacturer merges, duplicates, rows that match an existing medicine, generic spelling matches |
 | `match_log` | normalized row compared with the DawaBase database |
+| `enrichment_urls` | product URL a pharmacy run discovered, in order; its `seq` is the page's `page_no` |
+| `enrichment_records` | pharmacy product page as parsed, plus its DRAP and generic matches |
+| `enrichment_conflicts` | ambiguous match, or two texts for one generic (within a source or between sources) |
+| `image_downloads` | image URL: file, sha1, sizes, or the error |
+| `generic_texts` | indications or side effects chosen for a DawaBase generic, with its source page |
 
 Open it with any SQLite client, e.g. `sqlite3 data/catalog/staging.db`.
 
 ## Crawling rules
 
 - User-Agent `DawaBase/0.1 (+https://github.com/ahsawwn/DawaBase)`.
-- At most one request per second per host, and a 10 s timeout.
+- At most one request per second per host, and a 10 s timeout (30 s for the
+  pharmacy crawls, whose sitemaps are large).
 - On a 5xx error or a timeout, up to 3 retries, waiting 2 s, 4 s and 8 s.
 - A 404 is logged and skipped.
 - A 403 stops the whole run: the site is refusing us, and we don't push past it.
@@ -189,3 +199,58 @@ can be looked at.
 `--dry-run`.
 
 The import uses `DATABASE_URL`, else `apps/api/.env`, the same as the API.
+
+### Pharmacy enrichment (Dawaai, DVAGO)
+
+```sh
+pnpm --filter catalog run crawl:dawaai -- --limit 100 --date 2026-12-24   # probe
+pnpm --filter catalog run crawl:dawaai -- --full --date 2026-12-24        # whole catalog
+pnpm --filter catalog run crawl:dvago  -- --full --date 2026-12-24
+pnpm --filter catalog run match                                            # both sources
+pnpm --filter catalog run match -- --source dawaai
+```
+
+**Crawl** (one of `--limit N` or `--full` is required):
+- **Finding pages:** the product URLs come from the sitemaps that
+  `robots.txt` lists. Dawaai's are cleaned to one URL per product id
+  (17,488 on 2026-12-24); DVAGO's list 24,011 `/p/` pages, about 4 in 10 of
+  them dead.
+- **Each page:** saved gzipped under `raw/<source>/<date>/`, then parsed
+  into `enrichment_records`. Dawaai is read from its `Drug` and `Product`
+  JSON-LD and its "Indications" and "Side Effects" sections; DVAGO from the
+  Next.js payload embedded in the page. A page without the product's data is
+  recorded as a dead page.
+- **Images:** a medicine page's image is downloaded during the crawl, resized
+  and stored once per sha1. Placeholders (Dawaai's empty `…/800/.webp`) are
+  skipped, and so is a URL already downloaded. `--no-images` skips images.
+- **Never stored:** pharmacy prices are read into staging but never exported.
+  Neither site shows the DRAP registration number.
+
+**Resuming:** the run's URL list is frozen in `enrichment_urls` the first
+time a run starts. Running the same command with the same `--date` skips
+every page that already has an outcome (saved, 404 or dead), so a crawl
+stopped at hour 4 continues from there. Always pass `--date`: without it the
+date is today's, and a new day starts a new run. `--from-url <url>` skips
+ahead to a URL of the frozen list. `--reparse` parses the saved pages again
+after a parser fix, without fetching.
+
+**Failures:**
+- A 403 stops the crawl at once (exit code 2); the log names the URL.
+- A page that still fails after its retries is recorded, and the next run
+  fetches it again. Five failures in a row stop the crawl (exit code 1).
+- The two crawls can run at the same time in two terminals: they use
+  different hosts, and the staging database waits for the other writer.
+
+**Match:** reads DawaBase (read-only) and the latest DRAP run in staging,
+then for each record:
+1. **Brand level:** brand + strength + form + manufacturer, then brand +
+   strength + form, then brand + strength if only one DRAP registration has
+   it. A tie goes to the closest manufacturer; otherwise the record is
+   `ambiguous` and logged. The registration links to the Medicine whose
+   `sourceRecordId` holds it.
+2. **Generic level:** a single-ingredient generic linked to an existing
+   DawaBase generic (salts and route words dropped, close spellings
+   accepted). Combinations are not linked, and no generic is created.
+3. **Text per generic:** for indications and side effects, the text most of
+   a source's pages share; Dawaai first, DVAGO where Dawaai has none. Other
+   texts are logged in `enrichment_conflicts`; texts are never merged.
