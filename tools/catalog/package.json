@@ -1,0 +1,22 @@
+{
+  "name": "catalog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DawaBase bulk catalog toolchain: crawl, stage, normalize and export canonical CSVs for data:import",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.4.0"
+  }
+}

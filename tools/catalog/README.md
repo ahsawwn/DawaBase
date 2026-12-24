@@ -1,0 +1,91 @@
+# catalog: the bulk catalog toolchain
+
+Tools that turn large public medicine lists into CSV files for the existing
+importer (`pnpm --filter api run data:import`). The DRAP Pharmaceutical
+Product Price Index is the first source (Phase 14).
+
+This package is separate from the API. It never writes to Postgres itself:
+every medicine reaches DawaBase through a CSV part and `data:import`, so the
+importer's rules (validation, verified rows, batches) still apply. The manual
+CSV path and the Phase 13 refresh adapters are unchanged.
+
+## Pipeline
+
+```
+crawl  →  raw pages (gzipped HTML) + raw_products   (staging.db)
+normalize  →  normalized_products, conflicts, match_log
+export  →  CSV parts of 500 rows  →  data:import, one batch per part
+```
+
+## Where the data goes
+
+Everything is written under `data/catalog/` at the repository root. The whole
+`data/` folder is in `.gitignore`: raw pages, the staging database and the
+exports are never committed. Set `CATALOG_DIR` to use another folder.
+
+```
+data/catalog/
+  raw/<source>/<yyyy-mm-dd>/page-NNNN.html.gz   raw snapshots, gzipped
+  raw/<source>/<yyyy-mm-dd>/meta.json           url, status, bytes, sha256 per page
+  normalized/<source>-<yyyy-mm-dd>.jsonl        normalized rows, one per line
+  images/<source>/<brand-slug>/<sha1>.<ext>     images (Phase 15; empty for now)
+  staging.db                                    SQLite staging database
+  exports/<run>/dawabase-<source>-<date>-part-NNN.csv
+```
+
+The `sha256` in `meta.json` and `raw_pages` is of the uncompressed HTML.
+
+## Staging database
+
+`staging.db` uses Node's built-in `node:sqlite` (Node 22.13 or later), so
+there's no native module to build. Tables:
+
+| Table | One row per |
+|-------|-------------|
+| `runs` | source and date. Starting again on the same date resumes that run |
+| `raw_pages` | page fetched: URL, status, bytes, sha256, file, rows parsed, error |
+| `raw_products` | row read from a page, exactly as shown, plus the row as JSON |
+| `normalized_products` | raw row after normalization, with confidence and why it was or wasn't exported |
+| `conflicts` | thing a curator may want to review: packs not chosen, manufacturer merges, duplicates, rows that match an existing medicine, generic spelling matches |
+| `match_log` | normalized row compared with the DawaBase database |
+
+Open it with any SQLite client, e.g. `sqlite3 data/catalog/staging.db`.
+
+## Crawling rules
+
+- User-Agent `DawaBase/0.1 (+https://github.com/ahsawwn/DawaBase)`.
+- At most one request per second per host, and a 10 s timeout.
+- On a 5xx error or a timeout, up to 3 retries, waiting 2 s, 4 s and 8 s.
+- A 404 is logged and skipped.
+- A 403 stops the whole run: the site is refusing us, and we don't push past it.
+- `robots.txt` is checked before a new source is added. No login walls, no
+  Cloudflare bypass, no browser automation.
+
+## Normalization
+
+The rules are in [`src/normalize.ts`](src/normalize.ts); each is tested in
+[`test/normalize.test.ts`](test/normalize.test.ts) on real DRAP rows.
+
+- **Confidence:**
+  - HIGH: brand, strength, a known dosage form and one generic all come from
+    the product name and composition.
+  - MEDIUM: one fallback was used, e.g. the strength appears only in the
+    composition, or the generic matched an existing name by spelling.
+  - LOW: something required is missing. LOW rows stay in staging and are
+    never exported.
+- Nothing is invented. A field the source doesn't show stays empty.
+- A bare volume such as `0.5 ml` is a dose volume, not a strength.
+- Generic names reuse an existing DawaBase generic when they are the same
+  ingredient, e.g. `Amoxycillin` becomes `Amoxicillin`.
+- Combinations are kept in staging but not exported yet.
+
+## Commands
+
+Run from the repository root:
+
+```sh
+pnpm --filter catalog test        # unit tests
+pnpm --filter catalog typecheck
+```
+
+Crawl, normalize, export and import commands are added with their parts.
