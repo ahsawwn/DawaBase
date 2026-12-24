@@ -128,6 +128,8 @@ export const dawaai: PharmacySource = {
     return urls;
   },
   parse: parseDawaaiPage,
+  // only /medicine/ pages are crawled; a page without the Drug block is still listed as a medicine
+  isMedicine: () => true,
 };
 
 if (require.main === module) void runCli(dawaai);

@@ -36,6 +36,8 @@ export interface PharmacySource {
   /** Product page URLs, in a stable order. Called only when the run has no frozen list yet. */
   discover(fetcher: PoliteFetcher): Promise<string[]>;
   parse(url: string, html: string): ParseResult;
+  /** Whether a parsed product is a medicine; images are downloaded for medicines only. */
+  isMedicine(record: ProductFields): boolean;
 }
 
 export interface CrawlArgs {
@@ -164,7 +166,7 @@ export async function crawl(
     saveRawPage(db, run.id, source.code, args.date, pageNo, result, 1, null, false);
     const recordId = storeRecord(db, run.id, source.code, pageNo, url, parsed.record);
     stats.saved++;
-    if (args.images && parsed.record.imageUrl && !isPlaceholderImage(parsed.record.imageUrl)) {
+    if (args.images && source.isMedicine(parsed.record) && parsed.record.imageUrl && !isPlaceholderImage(parsed.record.imageUrl)) {
       try {
         const img = await downloadImage(db, fetcher, { url: parsed.record.imageUrl, source: source.code, brand: parsed.record.name, recordId, medicineId: null });
         countImage(img.status);
@@ -177,7 +179,7 @@ export async function crawl(
         throw err;
       }
     } else if (parsed.record.imageUrl) {
-      countImage('placeholder');
+      countImage(source.isMedicine(parsed.record) ? 'placeholder' : 'not-medicine');
     }
     if (stats.attempted % 100 === 0) log(`-- progress: ${stats.attempted}/${todo.length}, last page ${pageNo} ${url}`);
   }

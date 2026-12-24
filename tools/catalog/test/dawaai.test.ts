@@ -96,6 +96,7 @@ describe('crawl loop', () => {
     code: 'testpharm',
     discover: async () => urls,
     parse: (url, html) => parseDawaaiPage(url, html),
+    isMedicine: (r) => r.name !== 'Brand2',
   });
   const urls = [1, 2, 3, 4, 5, 6].map((n) => `https://shop.example/medicine/p-${n}.html`);
 
@@ -122,7 +123,8 @@ describe('crawl loop', () => {
     }, seen);
     const first = await crawl(source(urls), { ...args, full: false, limit: 4 }, { db, fetcher: f, log: () => {} });
     assert.deepEqual([first.saved, first.notFound, first.dead, first.attempted], [2, 1, 1, 4]);
-    assert.equal(first.images.placeholder, 2);
+    assert.equal(first.images.placeholder, 1);
+    assert.equal(first.images['not-medicine'], 1);
 
     const second = await crawl(source(['ignored']), args, { db, fetcher: f, log: () => {} });
     assert.equal(second.urls, 6); // the frozen list, not a new discovery
