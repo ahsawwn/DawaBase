@@ -88,4 +88,28 @@ pnpm --filter catalog test        # unit tests
 pnpm --filter catalog typecheck
 ```
 
-Crawl, normalize, export and import commands are added with their parts.
+### DRAP price index
+
+```sh
+pnpm --filter catalog run crawl:drap-price -- --pages 1-5   # probe a few pages
+pnpm --filter catalog run crawl:drap-price                  # whole index
+pnpm --filter catalog run crawl:drap-price -- --reparse     # re-read saved pages, fetch nothing
+```
+
+The full crawl reads the last page number from page 1's pager. If the pager is
+missing, it keeps going until a page comes back empty. On 2026-12-24 the index had
+1,114 pages (22,269 rows), and the crawl took 19 minutes.
+
+**Resuming:** a run is keyed by source and date. Running the command again
+on the same date skips pages already saved; `--date YYYY-MM-DD` resumes an
+earlier day's run.
+
+**Failures:**
+- A 403 stops the crawl at once.
+- A page that still fails after its retries is recorded as failed. The
+  crawl moves on, and the next run on that date fetches it again. Five
+  failures in a row stop the crawl.
+- If the table's columns change, the crawl stops with a `StructureError`
+  rather than guessing.
+
+Normalize, export and import commands are added with their parts.
