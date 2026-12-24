@@ -105,6 +105,13 @@ describe('linkGeneric', () => {
     assert.deepEqual(linkGeneric('Amlodipine Besylate', existing), { method: 'exact', generic: 'Amlodipine' });
     assert.deepEqual(linkGeneric('cefixime', existing), { method: 'exact', generic: 'Cefixime' });
   });
+  it('keeps a salt that the DawaBase name has, and drops a route word', () => {
+    const withSalt = [...existing, 'Tamsulosin HCl', 'Isotretinoin', 'Diclofenac Sodium'];
+    assert.deepEqual(linkGeneric('Tamsulosin HCl', withSalt), { method: 'exact', generic: 'Tamsulosin HCl' });
+    // the base name wins over a salt-named duplicate
+    assert.deepEqual(linkGeneric('Diclofenac Sodium', withSalt), { method: 'exact', generic: 'Diclofenac' });
+    assert.deepEqual(linkGeneric('Isotretinoin Oral', withSalt), { method: 'exact', generic: 'Isotretinoin' });
+  });
   it('links close spellings', () => {
     assert.deepEqual(linkGeneric('Domeperidone Maleate', existing), { method: 'spelling', generic: 'Domperidone' });
   });

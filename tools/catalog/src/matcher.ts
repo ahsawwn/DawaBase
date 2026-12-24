@@ -162,11 +162,22 @@ export function linkGeneric(raw: string | null | undefined, existing: readonly s
   if (text.split(COMBINATION).filter((p) => /[a-z]{3}/i.test(p)).length > 1) {
     return { method: 'combination', generic: null };
   }
-  const name = ingredientName(text) ?? text;
-  const m = matchGeneric(name, existing);
-  if (m.method === 'new') return { method: 'unmatched', generic: null };
-  return { method: m.method, generic: m.name };
+  // Without salts first ("Diclofenac Sodium" → "Diclofenac"), then as
+  // written (some DawaBase generics keep their salt: "Tamsulosin HCl"), then
+  // without a route word ("Isotretinoin Oral").
+  const cleaned = ingredientName(text);
+  const tries = [cleaned, text, (cleaned ?? text).replace(ROUTE_WORD, '')].filter(
+    (t, i, all): t is string => !!t && t.length > 2 && all.indexOf(t) === i,
+  );
+  for (const t of tries) {
+    const m = matchGeneric(t, existing);
+    if (m.method !== 'new') return { method: m.method, generic: m.name };
+  }
+  return { method: 'unmatched', generic: null };
 }
+
+/** "Isotretinoin Oral", "Clotrimazole Topical": the route is not part of the generic. */
+const ROUTE_WORD = /\s+(?:oral|topical|ophthalmic|nasal|vaginal|rectal|iv|im)$/i;
 
 /** The DawaBase dosage-form enum for a pharmacy's form text ("tablet", "Injection 4ml"). */
 export function formEnum(text: string | null | undefined): string | null {
