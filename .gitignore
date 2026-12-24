@@ -19,3 +19,6 @@ ios/Pods/
 *.apk
 *.ipa
 *.iml
+
+# Bulk catalog staging (raw pages, staging.db, exports): never committed
+data/
