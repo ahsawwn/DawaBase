@@ -156,4 +156,36 @@ is never printed.
 
 Every merge, pack choice, duplicate and existing match is logged in `conflicts`.
 
-Export and import commands are added with their part.
+### Export and import
+
+```sh
+pnpm --filter catalog run export:drap                 # CSV parts of 500 rows
+pnpm --filter catalog run import:drap -- --parts 1    # one part, to check it
+pnpm --filter catalog run import:drap                 # every part not yet imported
+```
+
+**Export:** writes the run's export candidates to
+`exports/drap-<date>/dawabase-drap-<date>-part-NNN.csv`:
+- The columns are the importer's (see [docs/importing.md](../../docs/importing.md)).
+- `category` and `description` are blank.
+- The rows are in page order, so exporting the same run again gives the same
+  parts.
+
+**Import:** runs, for each part:
+
+```sh
+pnpm --filter api run data:import <part> --batch-name bulk-drap-<date>-part-NNN
+```
+
+It never writes to the database itself; `data:import` does, with all its
+usual checks.
+
+**Resuming:** a part whose batch label already has a SUCCEEDED `ImportBatch`
+is skipped, so running the command again continues where it stopped. The run
+stops at the first part that ends PARTIAL or FAILED, so that its row errors
+can be looked at.
+
+**Checking a part:** to dry-run a part first, call the importer yourself with
+`--dry-run`.
+
+The import uses `DATABASE_URL`, else `apps/api/.env`, the same as the API.

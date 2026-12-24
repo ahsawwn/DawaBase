@@ -10,6 +10,8 @@
   "scripts": {
     "crawl:drap-price": "tsx src/sources/drap-price.ts",
     "normalize:drap": "tsx src/sources/drap-normalize.ts",
+    "export:drap": "tsx src/sources/drap-export.ts",
+    "import:drap": "tsx src/sources/drap-import.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
