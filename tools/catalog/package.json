@@ -9,14 +9,17 @@
   },
   "scripts": {
     "crawl:drap-price": "tsx src/sources/drap-price.ts",
+    "normalize:drap": "tsx src/sources/drap-normalize.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "cheerio": "^1.2.0"
+    "cheerio": "^1.2.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.23.16",
     "typescript": "^5.4.0"
   }

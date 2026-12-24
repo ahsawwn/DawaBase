@@ -11,6 +11,7 @@ import {
   manufacturerKey,
   matchGeneric,
   normalizeDrapRow,
+  parseComposition,
   packCount,
   parseEffectiveDate,
   parsePrice,
@@ -161,6 +162,111 @@ describe('generic', () => {
   });
 });
 
+describe('composition patterns seen in the full DRAP crawl', () => {
+  const g = (c: string, p = '') => extractGenerics(c, p);
+  it('handles misspelled or glued "contains"', () => {
+    assert.deepEqual(g('Each capsule conatins:Omeprazole ……………… 20mg').names, ['Omeprazole']);
+    assert.deepEqual(g('Each Tablet ContainsMetronidazole 400 mg').names, ['Metronidazole']);
+    assert.deepEqual(g('Each tablet containSalbutamol as Sulphate….2mg').names, ['Salbutamol']);
+    assert.deepEqual(g('Each vial containssterile powder of Cefotaxime (as Sodium) … 1 g(USP Specification)').names, ['Cefotaxime']);
+    assert.deepEqual(g('Lignocainecontains:Lignocaine HCl BP….2.00%').names, ['Lignocaine']);
+    assert.deepEqual(g('EACH 5ML CONTAINS: ONDASETRON HYDROCHLORIDE........….4mg').names, ['Ondasetron']);
+    assert.deepEqual(g('Each film coated tablet : SUMATRIPTAN SUCCINATE EQ. TO SUMATRIPTAN BASE………..50mg').names, ['Sumatriptan']);
+    assert.deepEqual(g('Each fil coated tablet contains:- Olanzapine-----5mg (USP Specifications)').names, ['Olanzapine']);
+  });
+  it('takes the name after "eq. to"', () => {
+    assert.deepEqual(g('Each Tablet contains:-Ciprofloxacin HCl eq to ciprofloxacin………250mg').names, ['Ciprofloxacin']);
+    assert.deepEqual(g('Moxifloxacin ( HCl) Equivalent to Moxifloxacin base: 400 mg;').names, ['Moxifloxacin']);
+    assert.deepEqual(g('Each Vial Contains:-Ceftriaxone Sodium eq. to Ceftriaxone …. 500mg').names, ['Ceftriaxone']);
+  });
+  it('drops salts, grades and "as …" clauses', () => {
+    assert.deepEqual(g('Each 5ml conatins: Amoxicillin (as trihydrate)…250mg').names, ['Amoxicillin']);
+    assert.deepEqual(g('Each Capsul Contains:- Doxycycline as Hyclate (USP)….100mg').names, ['Doxycycline']);
+    assert.deepEqual(g('Each ml Contains:- Cyclopentolate HCL….1%').names, ['Cyclopentolate']);
+    assert.deepEqual(g('Each Vial Contains:- Ceftriaxone as Sodium …250gm (USP Specification)').names, ['Ceftriaxone']);
+  });
+  it('finds combinations without separators', () => {
+    assert.deepEqual(g('Each tablet contains:Glimepride .......... 2mgMetformin ....... 500mg'), {
+      names: ['Glimepride', 'Metformin'],
+      combination: true,
+    });
+    assert.equal(g('Lopinavir / Ritonavir 200/50mg').combination, true);
+    assert.equal(g('Each tablet contains:Paracetamol USP………...500mgCodeine Phosphate USP….15mg').combination, true);
+  });
+  it('ignores a composition that repeats the product name', () => {
+    assert.deepEqual(g('RIFADIN TABLETS 600 mgRifampicin………….…600mg', 'RIFADIN TABLETS 600 mg'), {
+      names: ['Rifampicin'],
+      combination: false,
+    });
+  });
+  it('keeps the base strength over the salt strength', () => {
+    const c = parseComposition('Amlodipine besylate 6.95mg as amlodipine base 5mg');
+    assert.deepEqual(c.ingredients, [{ name: 'Amlodipine', strength: '5 mg' }]);
+    const o = parseComposition('Omeprazole (as Enteric Coated Pellets 8.5%) ……………………………………......40mg');
+    assert.deepEqual(o.ingredients, [{ name: 'Omeprazole', strength: '40 mg' }]);
+  });
+  it('reads a name written after its strength', () => {
+    assert.deepEqual(parseComposition('each film coated tablet contain Moxifloxacin HCl eq to 400mg moxifloxacin').ingredients, [
+      { name: 'Moxifloxacin', strength: '400 mg' },
+    ]);
+    assert.deepEqual(
+      parseComposition('Each ml contains: 64.5mg of Chloroquine Phosphate (BP) eq. to 40mg of Chloroquine base').ingredients,
+      [{ name: 'Chloroquine', strength: '40 mg' }],
+    );
+    assert.deepEqual(parseComposition('5 g vaginal cream contains:500 mg clotrimazole').ingredients, [
+      { name: 'Clotrimazole', strength: '500 mg' },
+    ]);
+  });
+  it('never reads a leader dot as a decimal point', () => {
+    assert.deepEqual(findStrengths('Each Tablet Contains:- Moxifloxacin….400mg').map((x) => x.text), ['400 mg']);
+    assert.deepEqual(findStrengths('Fluphenazine Decanoate…….25mg').map((x) => x.text), ['25 mg']);
+    assert.deepEqual(findStrengths('Paracetamol (B.P)…....... 120mg').map((x) => x.text), ['120 mg']);
+    assert.deepEqual(findStrengths('Entecavir 0.5mg').map((x) => x.text), ['0.5 mg']);
+  });
+  it('reads an ORS line as a combination', () => {
+    const c = parseComposition('Each sachet contains:Sodium Chloride…1.3gm eq to. Sodium……37.5mmol & Chloride……..37.5mmol Potassium Chloride…0.75gm');
+    assert.equal(c.combination, true);
+  });
+  it('reads more units and salt forms', () => {
+    assert.deepEqual(findStrengths('Colistim Injection 4.5MIU').map((x) => x.text), ['4.5 MIU']);
+    assert.deepEqual(findStrengths('Terbicore Cream 1%w/w').map((x) => x.text), ['1%']);
+    assert.deepEqual(g('Each tablet Contains: Cetrizine 2HCl 5 mg').names, ['Cetrizine']);
+    assert.deepEqual(g('Ondansetron HCl Dihydrate Tablet 8mg').names, ['Ondansetron']);
+    assert.deepEqual(g('Each Capsule contains:Omeprazole enteric Coated pellets equ.to Omeprazole 20mg').names, ['Omeprazole']);
+  });
+  it('drops more salts and formulation words', () => {
+    assert.deepEqual(g('Ampicillin sodium eq toAmpicillin 500mg').names, ['Ampicillin']);
+    assert.deepEqual(g('Cefixime AsTrihydrate 400mg').names, ['Cefixime']);
+    assert.deepEqual(g('Levofloxacin ashemihydrate 500mg').names, ['Levofloxacin']);
+    assert.deepEqual(g('Chloroquine phosphate eq Chloroquine 250mg').names, ['Chloroquine']);
+    assert.deepEqual(g('Omeprazole Enteric Coated pellets 20mg').names, ['Omeprazole']);
+    assert.deepEqual(g('Clarithromycin Taste masked granules 125mg').names, ['Clarithromycin']);
+    assert.deepEqual(g('Atorvastatin calcium 10mg').names, ['Atorvastatin']);
+    assert.deepEqual(g('Calcium carbonate 500mg').names, ['Calcium carbonate']);
+    assert.deepEqual(g('Vitamin 500mg').names, []);
+  });
+  it('keeps the first name when "eq. to" names something else', () => {
+    const c = parseComposition('Colistimethate Sodium 2MIU eq. to 68mg Colistin base activity');
+    assert.deepEqual(c.ingredients, [{ name: 'Colistimethate', strength: '2 MIU' }]);
+    assert.equal(c.unread, 0);
+  });
+  it('flags lines it could not fully read', () => {
+    const c = parseComposition('4.3% Dextrose with 0.18% Sodium Chloride Intravenous Infusion');
+    assert.ok(c.unread > 0);
+    assert.equal(parseComposition('Each capsule contains:Amoxicillin Trihydrate eq. to 500mg Amoxicillin Base.').unread, 0);
+  });
+  it('reads forms and brands written in other orders', () => {
+    assert.equal(findForm('Abex Dry Powder Injection 250mg IM')?.form, 'INJECTION');
+    assert.equal(findForm('Triaxonecit 250mg IM')?.form, 'INJECTION');
+    assert.equal(findForm('Trupium Inh')?.form, 'INHALER');
+    assert.equal(findForm('OSPAMOX GRANULES FOR ORAL SUSPENSION 250MG/5ML')?.form, 'SUSPENSION');
+    assert.equal(extractBrand('Cap Alfazole'), 'Alfazole');
+    assert.equal(extractBrand('Inj. New-Zone Injection 500mg IM'), 'New-Zone');
+    assert.equal(extractBrand('Tablet Rezo-lid'), 'Rezo-lid');
+    assert.equal(extractBrand('Abex Dry Powder Injection 250mg IM'), 'Abex');
+  });
+});
+
 describe('pack size', () => {
   it('counts units for choosing between packs', () => {
     assert.equal(packCount("06's"), 6);
@@ -177,6 +283,8 @@ describe('pack size', () => {
     assert.equal(exportPackSize("0.5ml x 10's", 'INJECTION'), "0.5ml x 10's");
     assert.equal(exportPackSize('1', 'INHALER'), '1');
     assert.equal(exportPackSize('', 'TABLET'), null);
+    assert.equal(exportPackSize('10’s', 'CAPSULE'), '10 capsules');
+    assert.equal(packCount('2x7&rsquo;s'), 7);
   });
 });
 

@@ -112,4 +112,48 @@ earlier day's run.
 - If the table's columns change, the crawl stops with a `StructureError`
   rather than guessing.
 
-Normalize, export and import commands are added with their parts.
+### Normalize and dedupe
+
+```sh
+pnpm --filter catalog run normalize:drap                    # latest run
+pnpm --filter catalog run normalize:drap -- --date 2026-12-24
+```
+
+This reads the run's raw rows and DawaBase, then rewrites `normalized_products`,
+`conflicts` and `match_log` for that run. It also writes
+`normalized/<source>-<date>.jsonl`. Running it again replaces that run's
+normalized data, so the result doesn't depend on earlier runs.
+
+It reads three things from DawaBase: generics, manufacturers and medicines. The
+connection is read-only, from `DATABASE_URL` or else `apps/api/.env`, and the URL
+is never printed.
+
+1. **Each row:** normalized with the rules above.
+2. **Manufacturers:** names the same up to legal suffixes ("(Pvt.) Ltd." vs
+   "Pvt Ltd") become one. An existing DawaBase name wins; otherwise the most
+   common spelling.
+3. **Generics:** spellings that differ only in case become one. A rare
+   misspelling joins a much more common name (`Linzolid` into `Linezolid`)
+   when they're within two edits and only one such name exists:
+   - a spelling seen up to 5 times needs a name at least 5 times as common;
+   - a spelling seen up to 10 times needs one at least 20 times as common.
+
+   Two common names are never merged (Prednisolone and Prednisone stay
+   apart), and nor is a name that only adds a word ("Vitamin" vs
+   "Vitamin D").
+4. **Not exported:** a row is kept in staging, but not exported, when it is:
+   - `low-confidence`;
+   - a `combination`;
+   - from a `dsl-company` (see the DRAP source guide), or one with no licence
+     line (`no-licence`).
+5. **One row per medicine** (brand, strength, form, manufacturer). The kept
+   row has the newest Effective From date, then the smallest pack. The others
+   are skipped:
+   - `other-pack`: same registration number;
+   - `duplicate`: a different registration number.
+6. **Create-only:** a medicine already in DawaBase is skipped as
+   `existing-medicine`, so curated rows are never overwritten.
+
+Every merge, pack choice, duplicate and existing match is logged in `conflicts`.
+
+Export and import commands are added with their part.
