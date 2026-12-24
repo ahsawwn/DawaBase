@@ -227,6 +227,18 @@ describe('enrichment staging', () => {
     db.close();
   });
 
+  it('lets a second process wait for the write lock', () => {
+    const file = path.join(tmp, 'shared.db');
+    const a = openStaging(file);
+    const b = openStaging(file);
+    assert.equal((b.prepare('PRAGMA busy_timeout').get() as { timeout: number }).timeout, 30000);
+    a.exec('BEGIN IMMEDIATE');
+    a.exec('COMMIT');
+    startRun(b, 'dvago', '2026-12-24');
+    a.close();
+    b.close();
+  });
+
   it('freezes the URL list of a run and tracks settled pages', () => {
     const db = openStaging(':memory:');
     const run = startRun(db, 'dawaai', '2026-12-24');

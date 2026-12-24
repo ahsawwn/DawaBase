@@ -207,7 +207,9 @@ export type Staging = DatabaseSync;
 export function openStaging(file: string = paths.stagingDb()): Staging {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  // busy_timeout: two crawls (Dawaai and DVAGO) may write at the same time;
+  // a writer waits up to 30 s for the other's transaction instead of failing.
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 30000;');
   db.exec(SCHEMA);
   db.exec(ENRICHMENT_SCHEMA);
   return db;
