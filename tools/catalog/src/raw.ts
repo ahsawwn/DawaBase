@@ -92,7 +92,23 @@ export class PoliteFetcher {
     this.lastRequest.set(host, this.now());
   }
 
+  /** A page, as text. 200 and 404 are returned; 403 throws BlockedError. */
   async get(url: string): Promise<FetchResult> {
+    const r = await this.request(url, 'text/html,application/xhtml+xml');
+    const body = r.bytes.toString('utf8');
+    return { url, status: r.status, body, bytes: r.bytes.length, sha256: sha256(r.bytes), ms: r.ms };
+  }
+
+  /** A binary resource (an image), with the same politeness, retries and 403 rule. */
+  async getBytes(url: string): Promise<BinaryResult> {
+    const r = await this.request(url, 'image/*');
+    return { url, status: r.status, body: r.bytes, contentType: r.contentType, ms: r.ms };
+  }
+
+  private async request(
+    url: string,
+    accept: string,
+  ): Promise<{ status: number; bytes: Buffer; contentType: string | null; ms: number }> {
     const host = new URL(url).host;
     let lastError = '';
     let lastStatus: number | null = null;
@@ -105,20 +121,20 @@ export class PoliteFetcher {
       await this.waitTurn(host);
       const started = this.now();
       let res: Response;
+      let bytes: Buffer;
       try {
         res = await this.fetchImpl(url, {
-          headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
+          headers: { 'User-Agent': USER_AGENT, Accept: accept },
           signal: AbortSignal.timeout(this.timeoutMs),
         });
+        bytes = Buffer.from(await res.arrayBuffer());
       } catch (err) {
         lastStatus = null;
         lastError = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
         continue;
       }
-      const body = await res.text();
       const ms = this.now() - started;
-      const bytes = Buffer.byteLength(body);
-      this.log(`GET ${url} ${res.status} ${bytes}B ${ms}ms`);
+      this.log(`GET ${url} ${res.status} ${bytes.length}B ${ms}ms`);
       if (res.status === 403) throw new BlockedError(url, res.status);
       if (res.status >= 500) {
         lastStatus = res.status;
@@ -128,8 +144,7 @@ export class PoliteFetcher {
       if (res.status !== 200 && res.status !== 404) {
         throw new FetchFailedError(`HTTP ${res.status} for ${url}`, url, res.status);
       }
-      const sha256 = crypto.createHash('sha256').update(body).digest('hex');
-      return { url, status: res.status, body, bytes, sha256, ms };
+      return { status: res.status, bytes, contentType: res.headers.get('content-type'), ms };
     }
     throw new FetchFailedError(
       `${url} failed after ${this.retries} retries: ${lastError}`,
@@ -137,6 +152,18 @@ export class PoliteFetcher {
       lastStatus,
     );
   }
+}
+
+function sha256(b: Buffer): string {
+  return crypto.createHash('sha256').update(b).digest('hex');
+}
+
+export interface BinaryResult {
+  url: string;
+  status: number;
+  body: Buffer;
+  contentType: string | null;
+  ms: number;
 }
 
 interface MetaEntry {
@@ -149,7 +176,9 @@ interface MetaEntry {
 
 /**
  * Saves a fetched page: gzipped body on disk, an entry in that day's meta.json,
- * and a raw_pages row. Returns the file path.
+ * and a raw_pages row. Returns the file path. Pass writeMeta = false for
+ * crawls of thousands of pages: meta.json is rewritten whole on each save,
+ * and raw_pages already holds the same url, status, size and sha256.
  */
 export function saveRawPage(
   db: Staging,
@@ -160,11 +189,27 @@ export function saveRawPage(
   result: FetchResult,
   parsedRows: number | null,
   error: string | null = null,
+  writeMeta = true,
 ): string {
   const file = paths.rawPage(source, date, pageNo);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, zlib.gzipSync(result.body));
 
+  if (writeMeta) writeMetaEntry(source, date, pageNo, result);
+  recordPage(db, runId, {
+    pageNo,
+    url: result.url,
+    status: result.status,
+    bytes: result.bytes,
+    sha256: result.sha256,
+    path: path.relative(paths.root(), file).split(path.sep).join('/'),
+    rows: parsedRows,
+    error,
+  });
+  return file;
+}
+
+function writeMetaEntry(source: string, date: string, pageNo: number, result: FetchResult): void {
   const metaFile = paths.rawMeta(source, date);
   const meta: Record<string, MetaEntry> = fs.existsSync(metaFile)
     ? JSON.parse(fs.readFileSync(metaFile, 'utf8'))
@@ -177,18 +222,6 @@ export function saveRawPage(
     fetchedAt: new Date().toISOString(),
   };
   fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
-
-  recordPage(db, runId, {
-    pageNo,
-    url: result.url,
-    status: result.status,
-    bytes: result.bytes,
-    sha256: result.sha256,
-    path: path.relative(paths.root(), file).split(path.sep).join('/'),
-    rows: parsedRows,
-    error,
-  });
-  return file;
 }
 
 /** Reads a saved raw page back (for re-parsing without re-fetching). */
