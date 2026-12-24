@@ -74,3 +74,32 @@ export async function readSnapshot(db: Client): Promise<DawabaseSnapshot> {
     medicines: medicines.rows,
   };
 }
+
+export interface GenericRow {
+  id: number;
+  name: string;
+}
+
+/** DawaBase generics with their ids (pharmacy text is stored per generic). */
+export async function readGenerics(db: Client): Promise<GenericRow[]> {
+  const r = await db.query<GenericRow>('SELECT id, name FROM "Generic" ORDER BY id');
+  return r.rows;
+}
+
+/** DRAP registration number → Medicine id, for medicines imported from DRAP. */
+export async function readDrapMedicineIds(db: Client): Promise<Map<string, number>> {
+  const r = await db.query<{ id: number; reg: string }>(
+    `SELECT m.id, m."sourceRecordId" AS reg FROM "Medicine" m
+       JOIN "DataSource" s ON s.id = m."sourceId"
+      WHERE s.code = 'drap' AND m."sourceRecordId" IS NOT NULL`,
+  );
+  return new Map(r.rows.map((row) => [row.reg, row.id]));
+}
+
+/** How many medicines each generic has. */
+export async function readMedicineCountsByGeneric(db: Client): Promise<Map<number, number>> {
+  const r = await db.query<{ genericId: number; n: string }>(
+    'SELECT "genericId", COUNT(*)::text AS n FROM "Medicine" GROUP BY "genericId"',
+  );
+  return new Map(r.rows.map((row) => [row.genericId, Number(row.n)]));
+}

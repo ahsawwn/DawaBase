@@ -12,6 +12,8 @@
     "normalize:drap": "tsx src/sources/drap-normalize.ts",
     "export:drap": "tsx src/sources/drap-export.ts",
     "import:drap": "tsx src/sources/drap-import.ts",
+    "crawl:dawaai": "tsx src/sources/dawaai.ts",
+    "match": "tsx src/sources/enrich-match.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
