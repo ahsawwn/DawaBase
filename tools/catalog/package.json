@@ -1,0 +1,28 @@
+{
+  "name": "catalog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DawaBase bulk catalog toolchain: crawl, stage, normalize and export canonical CSVs for data:import",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "crawl:drap-price": "tsx src/sources/drap-price.ts",
+    "normalize:drap": "tsx src/sources/drap-normalize.ts",
+    "export:drap": "tsx src/sources/drap-export.ts",
+    "import:drap": "tsx src/sources/drap-import.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5.4.0"
+  }
+}
