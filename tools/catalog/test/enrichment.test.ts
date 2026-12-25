@@ -12,7 +12,7 @@ process.env.CATALOG_DIR = tmp;
 import { chooseGenericTexts, readTextRecords, saveGenericTexts, usableText, type TextRecord } from '../src/enrich';
 import { brandSlug, downloadImage, isPlaceholderImage, toJpeg } from '../src/images';
 import { brandKey, buildDrapIndex, formEnum, linkGeneric, matchBrand, strengthKey, type DrapRow } from '../src/matcher';
-import { BlockedError, PoliteFetcher } from '../src/raw';
+import { PoliteFetcher } from '../src/raw';
 import {
   ENRICHMENT_SCHEMA,
   SCHEMA,
@@ -147,7 +147,7 @@ describe('images', () => {
     assert.equal((await sharp(await toJpeg(small)).metadata()).width, 300);
   });
 
-  it('downloads once per URL, shares files by sha1, stops on 403', async () => {
+  it('downloads once per URL, shares files by sha1, records a 403 as a failed image', async () => {
     const db = openStaging(':memory:');
     const png = await sharp({ create: { width: 10, height: 10, channels: 3, background: '#00ff00' } }).png().toBuffer();
     let calls = 0;
@@ -178,7 +178,11 @@ describe('images', () => {
     assert.equal(calls, 2);
     assert.equal((await downloadImage(db, f, { ...base, url: 'https://img.example/missing.png' })).error, 'HTTP 404');
     assert.match((await downloadImage(db, f, { ...base, url: 'https://img.example/text.png' })).error!, /^not an image/);
-    await assert.rejects(downloadImage(db, f, { ...base, url: 'https://img.example/blocked.png' }), BlockedError);
+    const blocked = await downloadImage(db, f, { ...base, url: 'https://img.example/blocked.png' });
+    assert.deepEqual([blocked.status, blocked.error], ['failed', 'HTTP 403']);
+    const before = calls;
+    assert.equal((await downloadImage(db, f, { ...base, url: 'https://img.example/blocked.png' })).status, 'failed');
+    assert.equal(calls, before); // a failed URL is never retried
   });
 });
 

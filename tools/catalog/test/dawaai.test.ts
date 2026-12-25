@@ -146,6 +146,23 @@ describe('crawl loop', () => {
     await assert.rejects(crawl(source(urls), { ...args, fromUrl: 'https://elsewhere/' }, { db, fetcher: f, log: () => {} }), /not in this run/);
   });
 
+  it('skips an image that answers 403 and stops asking a host after five in a row', async () => {
+    const db = openStaging(':memory:');
+    const seen: string[] = [];
+    const withImage = (n: number) => page(n).replace('/800/.webp', `/800/img${n}.webp`);
+    const many = [1, 2, 3, 4, 5, 6, 7].map((n) => `https://shop.example/medicine/q-${n}.html`);
+    const f = fetcher((u) => {
+      if (u.includes('product.dawaai.pk')) return new Response('AccessDenied', { status: 403 });
+      return new Response(withImage(Number(u.match(/q-(\d)/)![1])), { status: 200 });
+    }, seen);
+    const s = await crawl(source(many), args, { db, fetcher: f, log: () => {} });
+    assert.equal(s.blocked, null);
+    assert.equal(s.saved, 7);
+    // page 2 is not a medicine in this source, so pages 1, 3-6 try images and page 7 doesn't
+    assert.deepEqual(s.images, { 'failed-403': 5, 'not-medicine': 1, 'host-off': 1 });
+    assert.equal(seen.filter((u) => u.includes('product.dawaai.pk')).length, 5);
+  });
+
   it('stops after five failures in a row', async () => {
     const db = openStaging(':memory:');
     const f = fetcher(() => new TypeError('fetch failed'), []);

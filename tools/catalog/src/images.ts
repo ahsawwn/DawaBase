@@ -73,7 +73,10 @@ interface DownloadRow {
 /**
  * Downloads one image (once per URL; a URL already downloaded is skipped),
  * converts it, and stores it under its sha1. Two products with the same image
- * bytes share one file. A 403 is rethrown so the whole run stops.
+ * bytes share one file. Any failure, a 403 included, is recorded and returned
+ * as 'failed', and the URL is never retried: an image bucket answers 403 for a
+ * file that doesn't exist. The crawl decides when an image host is refusing
+ * us (see pharmacy.ts).
  */
 export async function downloadImage(
   db: Staging,
@@ -89,6 +92,7 @@ export async function downloadImage(
   if (done && done.local_path) {
     return { url, status: 'already', localPath: done.local_path, sha1: done.sha1, error: null };
   }
+  if (done) return { url, status: 'failed', localPath: null, sha1: done.sha1, error: done.error }; // never retried
 
   const record = (fields: {
     localPath: string | null;
@@ -125,9 +129,8 @@ export async function downloadImage(
   try {
     res = await fetcher.getBytes(url);
   } catch (err) {
-    if (err instanceof BlockedError) throw err;
-    const msg = err instanceof Error ? err.message : String(err);
-    const status = err instanceof FetchFailedError ? err.status : null;
+    const msg = err instanceof BlockedError ? 'HTTP 403' : err instanceof Error ? err.message : String(err);
+    const status = err instanceof BlockedError ? 403 : err instanceof FetchFailedError ? err.status : null;
     record({ localPath: null, sha1: null, bytes: null, stored: null, status, error: msg });
     return { url, status: 'failed', localPath: null, sha1: null, error: msg };
   }

@@ -83,6 +83,7 @@ export interface CrawlStats {
 }
 
 const MAX_CONSECUTIVE_FAILURES = 5;
+const MAX_IMAGE_403_IN_A_ROW = 5;
 
 function storeRecord(db: Staging, runId: number, source: string, pageNo: number, url: string, fields: ProductFields): number {
   return upsertEnrichmentRecord(db, runId, { ...fields, pageNo, source, sourceUrl: url });
@@ -122,6 +123,10 @@ export async function crawl(
   log(`${source.code}: ${urls.length} URLs, ${settled.size} already done, ${todo.length} to fetch`);
 
   let consecutive = 0;
+  // An image bucket answers 403 for a missing file, so one 403 is one failed
+  // image. Five in a row from one host means it is refusing us: stop asking it.
+  const image403InARow = new Map<string, number>();
+  const imageHostsOff = new Set<string>();
   for (const { url, pageNo } of todo) {
     stats.attempted++;
     let result;
@@ -166,17 +171,20 @@ export async function crawl(
     saveRawPage(db, run.id, source.code, args.date, pageNo, result, 1, null, false);
     const recordId = storeRecord(db, run.id, source.code, pageNo, url, parsed.record);
     stats.saved++;
-    if (args.images && source.isMedicine(parsed.record) && parsed.record.imageUrl && !isPlaceholderImage(parsed.record.imageUrl)) {
-      try {
-        const img = await downloadImage(db, fetcher, { url: parsed.record.imageUrl, source: source.code, brand: parsed.record.name, recordId, medicineId: null });
-        countImage(img.status);
-      } catch (err) {
-        if (err instanceof BlockedError) {
-          stats.blocked = err.url;
-          log(`STOPPED: ${err.message}. Resume later with --from-url ${url}`);
-          break;
+    const imageUrl = parsed.record.imageUrl;
+    if (args.images && source.isMedicine(parsed.record) && imageUrl && !isPlaceholderImage(imageUrl)) {
+      const host = new URL(imageUrl).host;
+      if (imageHostsOff.has(host)) {
+        countImage('host-off');
+      } else {
+        const img = await downloadImage(db, fetcher, { url: imageUrl, source: source.code, brand: parsed.record.name, recordId, medicineId: null });
+        countImage(img.status === 'failed' && img.error === 'HTTP 403' ? 'failed-403' : img.status);
+        const n = img.error === 'HTTP 403' ? (image403InARow.get(host) ?? 0) + 1 : 0;
+        image403InARow.set(host, n);
+        if (n >= MAX_IMAGE_403_IN_A_ROW) {
+          imageHostsOff.add(host);
+          log(`image host ${host} answered 403 ${n} times in a row: no more images from it in this run (pages continue)`);
         }
-        throw err;
       }
     } else if (parsed.record.imageUrl) {
       countImage(source.isMedicine(parsed.record) ? 'placeholder' : 'not-medicine');
