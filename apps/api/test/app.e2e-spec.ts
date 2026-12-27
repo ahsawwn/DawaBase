@@ -78,6 +78,24 @@ describe('DawaBase API (e2e)', () => {
       expect(res.body).toHaveProperty('total');
       expect(res.body).toHaveProperty('hasMore');
     });
+    it('generics list and detail do not serve the pharmacy text columns', async () => {
+      const hidden = [
+        'indications',
+        'indicationsSource',
+        'indicationsSourceUrl',
+        'sideEffects',
+        'sideEffectsSource',
+        'sideEffectsSourceUrl',
+      ];
+      const list = await request(app.getHttpServer()).get('/v1/generics').expect(200);
+      expect(list.body.items.length).toBeGreaterThan(0);
+      const first = list.body.items[0];
+      for (const key of hidden) expect(first).not.toHaveProperty(key);
+      expect(Object.keys(first).sort()).toEqual(['createdAt', 'description', 'id', 'name', 'updatedAt']);
+      const detail = await request(app.getHttpServer()).get(`/v1/generics/${first.id}`).expect(200);
+      for (const key of hidden) expect(detail.body).not.toHaveProperty(key);
+      expect(detail.body).toHaveProperty('medicines');
+    });
     it('generics :id returns 404 for nonexistent', async () => {
       await request(app.getHttpServer()).get('/v1/generics/999999').expect(404);
     });

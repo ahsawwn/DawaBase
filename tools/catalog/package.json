@@ -12,12 +12,18 @@
     "normalize:drap": "tsx src/sources/drap-normalize.ts",
     "export:drap": "tsx src/sources/drap-export.ts",
     "import:drap": "tsx src/sources/drap-import.ts",
+    "crawl:dawaai": "tsx src/sources/dawaai.ts",
+    "crawl:dvago": "tsx src/sources/dvago.ts",
+    "crawl:pharmacies": "tsx src/sources/crawl-pharmacies.ts",
+    "match": "tsx src/sources/enrich-match.ts",
+    "apply:generic-texts": "tsx src/sources/apply-generic-texts.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
