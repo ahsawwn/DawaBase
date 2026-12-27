@@ -52,11 +52,21 @@ export interface TextConflict {
   sourceB: string;
 }
 
-/** Placeholder or empty text ("N/A", "-", a few characters) is not a value. */
+/**
+ * Dawaai's stock text for products it has no side-effect data on. It says
+ * nothing about the medicine, so it must not beat a real list from DVAGO.
+ */
+const NO_KNOWN_SIDE_EFFECTS = /^this medicine has no known side effects\b/i;
+
+/**
+ * Placeholder or empty text ("N/A", "-", a few characters, the stock
+ * "no known side effects" text) is not a value.
+ */
 export function usableText(s: string | null | undefined): string | null {
   if (!s) return null;
   const t = s.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
   if (t.length < 10 || /^(?:n\/?a|none|nil|not available|-+)$/i.test(t)) return null;
+  if (NO_KNOWN_SIDE_EFFECTS.test(t)) return null;
   return t;
 }
 

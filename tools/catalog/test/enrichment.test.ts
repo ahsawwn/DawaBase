@@ -285,6 +285,19 @@ describe('chooseGenericTexts', () => {
     assert.equal(usableText('  Hypertension and angina.  '), 'Hypertension and angina.');
   });
 
+  it('lets DVAGO fill side effects where Dawaai has only its stock "no known side effects" text', () => {
+    const stock =
+      'This medicine has no known side effects. However if you do experience any unusual side effects please make sure to consult your doctor.';
+    assert.equal(usableText(stock), null);
+    const { choices } = chooseGenericTexts([
+      t(1, 'dawaai', 7, 'Relief of muscle pain.', stock),
+      t(2, 'dvago', 7, null, 'Thrombocytopaenia, anaphylaxis.'),
+    ]);
+    const se = choices.find((c) => c.field === 'side_effects')!;
+    assert.equal(se.source, 'dvago');
+    assert.equal(se.value, 'Thrombocytopaenia, anaphylaxis.');
+  });
+
   it('takes the most common text of the first source, and logs the rest', () => {
     const { choices, conflicts } = chooseGenericTexts([
       t(1, 'dawaai', 10, 'Used for infections of the urinary tract.'),
