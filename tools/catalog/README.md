@@ -208,6 +208,8 @@ pnpm --filter catalog run crawl:dawaai -- --full --date 2026-12-24        # whol
 pnpm --filter catalog run crawl:dvago  -- --full --date 2026-12-24
 pnpm --filter catalog run match                                            # both sources
 pnpm --filter catalog run match -- --source dawaai
+pnpm --filter catalog run apply:generic-texts -- --dry-run                 # what would change
+pnpm --filter catalog run apply:generic-texts                              # write it
 ```
 
 **Crawl** (one of `--limit N` or `--full` is required):
@@ -254,3 +256,21 @@ then for each record:
 3. **Text per generic:** for indications and side effects, the text most of
    a source's pages share; Dawaai first, DVAGO where Dawaai has none. Other
    texts are logged in `enrichment_conflicts`; texts are never merged.
+   Placeholder text, such as Dawaai's stock "This medicine has no known side
+   effects", counts as no text.
+
+**Apply:** `apply:generic-texts` writes the texts `match` chose to the
+`Generic` columns `indications` and `sideEffects`, each with its own source
+and page (`indicationsSource`, `indicationsSourceUrl`, `sideEffectsSource`,
+`sideEffectsSourceUrl`), in one transaction:
+- **Sync:** a generic that no longer has a text in staging is cleared, and a
+  rerun with nothing new writes nothing. It prints the counts before and
+  after; `--dry-run` only prints the plan.
+- **Only those columns:** medicines, DRAP fields and the CSV import are not
+  touched.
+- **Local only:** it refuses any database host but localhost, until the
+  Dawaai and DVAGO terms are settled. The API does not serve these columns
+  yet.
+- **Mismatches stop it:** if a staging generic id is missing from the
+  database, or has another name there, it stops without writing. Run `match`
+  again against that database first.
