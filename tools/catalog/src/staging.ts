@@ -112,13 +112,106 @@ CREATE TABLE IF NOT EXISTS match_log (
 );
 `;
 
+/**
+ * Pharmacy enrichment (Phase 15). Additive: only new tables, each created if
+ * missing, so opening an older staging.db upgrades it in place.
+ *
+ * enrichment_urls is the product URL list a run discovered, frozen in order:
+ * raw_pages.page_no is the url's seq, which is what makes a crawl resumable.
+ */
+export const ENRICHMENT_SCHEMA = `
+CREATE TABLE IF NOT EXISTS enrichment_urls (
+  run_id INTEGER NOT NULL REFERENCES runs(id),
+  seq    INTEGER NOT NULL,
+  url    TEXT NOT NULL,
+  PRIMARY KEY (run_id, seq),
+  UNIQUE (run_id, url)
+);
+
+CREATE TABLE IF NOT EXISTS enrichment_records (
+  id                   INTEGER PRIMARY KEY,
+  run_id               INTEGER NOT NULL REFERENCES runs(id),
+  page_no              INTEGER NOT NULL,
+  source               TEXT NOT NULL,
+  source_record_id     TEXT,
+  source_url           TEXT NOT NULL,
+  raw_json             TEXT NOT NULL,
+  product_type         TEXT,
+  name                 TEXT,
+  title                TEXT,
+  generic              TEXT,
+  manufacturer         TEXT,
+  strength             TEXT,
+  dosage_form          TEXT,
+  price                TEXT,
+  indications          TEXT,
+  side_effects         TEXT,
+  image_url            TEXT,
+  matched_reg_no       TEXT,
+  matched_medicine_id  INTEGER,
+  match_method         TEXT,
+  match_score          REAL,
+  matched_generic_id   INTEGER,
+  matched_generic      TEXT,
+  generic_match_method TEXT,
+  confidence           TEXT,
+  UNIQUE (run_id, page_no)
+);
+CREATE INDEX IF NOT EXISTS enrichment_records_generic ON enrichment_records(matched_generic_id);
+
+CREATE TABLE IF NOT EXISTS enrichment_conflicts (
+  id        INTEGER PRIMARY KEY,
+  record_id INTEGER REFERENCES enrichment_records(id),
+  kind      TEXT NOT NULL,
+  field     TEXT NOT NULL,
+  value_a   TEXT,
+  value_b   TEXT,
+  source_a  TEXT,
+  source_b  TEXT
+);
+
+CREATE TABLE IF NOT EXISTS image_downloads (
+  id            INTEGER PRIMARY KEY,
+  url           TEXT NOT NULL UNIQUE,
+  source        TEXT NOT NULL,
+  record_id     INTEGER REFERENCES enrichment_records(id),
+  medicine_id   INTEGER,
+  local_path    TEXT,
+  sha1          TEXT,
+  bytes         INTEGER,
+  stored_bytes  INTEGER,
+  status        INTEGER,
+  error         TEXT,
+  downloaded_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS image_downloads_sha1 ON image_downloads(sha1);
+
+CREATE TABLE IF NOT EXISTS generic_texts (
+  id            INTEGER PRIMARY KEY,
+  generic_id    INTEGER NOT NULL,
+  generic_name  TEXT NOT NULL,
+  field         TEXT NOT NULL,
+  value         TEXT NOT NULL,
+  source        TEXT NOT NULL,
+  source_url    TEXT NOT NULL,
+  record_id     INTEGER NOT NULL REFERENCES enrichment_records(id),
+  support       INTEGER NOT NULL,
+  variants      INTEGER NOT NULL,
+  decided_at    TEXT NOT NULL,
+  UNIQUE (generic_id, field)
+);
+`;
+
 export type Staging = DatabaseSync;
 
 export function openStaging(file: string = paths.stagingDb()): Staging {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  // busy_timeout: two crawls (Dawaai and DVAGO) may write at the same time;
+  // a writer waits up to 30 s for the other's transaction instead of failing.
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 30000;');
   db.exec(SCHEMA);
+  db.exec(ENRICHMENT_SCHEMA);
   return db;
 }
 
@@ -310,4 +403,114 @@ export function logMatch(
     `INSERT INTO match_log (run_id, normalized_id, medicine_id, match_method, score)
      VALUES (?, ?, ?, ?, ?)`,
   ).run(runId, normalizedId, medicineId, method, score);
+}
+
+// ------------------------------------------------------------ enrichment
+
+/**
+ * Freezes the run's product URL list on first call; later calls (a resumed
+ * run) keep the stored list so seq numbers, and so raw_pages, stay valid.
+ * Returns the stored list in seq order.
+ */
+export function setRunUrls(db: Staging, runId: number, urls: string[]): string[] {
+  const existing = runUrls(db, runId);
+  if (existing.length > 0) return existing;
+  transaction(db, () => {
+    const insert = db.prepare('INSERT INTO enrichment_urls (run_id, seq, url) VALUES (?, ?, ?)');
+    urls.forEach((u, i) => insert.run(runId, i + 1, u));
+  });
+  return urls;
+}
+
+export function runUrls(db: Staging, runId: number): string[] {
+  const rows = db
+    .prepare('SELECT url FROM enrichment_urls WHERE run_id = ? ORDER BY seq')
+    .all(runId) as Array<{ url: string }>;
+  return rows.map((r) => r.url);
+}
+
+/** Pages of this run that reached an outcome we don't refetch (saved, 404 or dead). */
+export function pagesSettled(db: Staging, runId: number): Set<number> {
+  const rows = db
+    .prepare(
+      `SELECT page_no FROM raw_pages WHERE run_id = ?
+         AND ((status = 200 AND error IS NULL) OR status = 404 OR error = 'dead-page')`,
+    )
+    .all(runId) as Array<{ page_no: number }>;
+  return new Set(rows.map((r) => r.page_no));
+}
+
+export interface EnrichmentRecordInput {
+  pageNo: number;
+  source: string;
+  sourceRecordId: string | null;
+  sourceUrl: string;
+  rawJson: unknown;
+  productType: string | null;
+  name: string | null;
+  title: string | null;
+  generic: string | null;
+  manufacturer: string | null;
+  strength: string | null;
+  dosageForm: string | null;
+  price: string | null;
+  indications: string | null;
+  sideEffects: string | null;
+  imageUrl: string | null;
+}
+
+/** One record per page of a run; re-parsing a page replaces its record. */
+export function upsertEnrichmentRecord(db: Staging, runId: number, r: EnrichmentRecordInput): number {
+  db.prepare(
+    `INSERT INTO enrichment_records (run_id, page_no, source, source_record_id, source_url, raw_json,
+       product_type, name, title, generic, manufacturer, strength, dosage_form, price,
+       indications, side_effects, image_url)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (run_id, page_no) DO UPDATE SET
+       source_record_id = excluded.source_record_id, source_url = excluded.source_url,
+       raw_json = excluded.raw_json, product_type = excluded.product_type, name = excluded.name,
+       title = excluded.title, generic = excluded.generic, manufacturer = excluded.manufacturer,
+       strength = excluded.strength, dosage_form = excluded.dosage_form, price = excluded.price,
+       indications = excluded.indications, side_effects = excluded.side_effects,
+       image_url = excluded.image_url`,
+  ).run(
+    runId,
+    r.pageNo,
+    r.source,
+    r.sourceRecordId,
+    r.sourceUrl,
+    JSON.stringify(r.rawJson),
+    r.productType,
+    r.name,
+    r.title,
+    r.generic,
+    r.manufacturer,
+    r.strength,
+    r.dosageForm,
+    r.price,
+    r.indications,
+    r.sideEffects,
+    r.imageUrl,
+  );
+  const row = db
+    .prepare('SELECT id FROM enrichment_records WHERE run_id = ? AND page_no = ?')
+    .get(runId, r.pageNo) as { id: number };
+  return row.id;
+}
+
+export interface EnrichmentConflictInput {
+  recordId: number | null;
+  kind: 'ambiguous-match' | 'text-variant' | 'source-disagree';
+  field: string;
+  valueA: string | null;
+  valueB: string | null;
+  sourceA: string | null;
+  sourceB: string | null;
+}
+
+export function logEnrichmentConflict(db: Staging, c: EnrichmentConflictInput): void {
+  db.prepare(
+    `INSERT INTO enrichment_conflicts (record_id, kind, field, value_a, value_b, source_a, source_b)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).run(c.recordId, c.kind, c.field, c.valueA, c.valueB, c.sourceA, c.sourceB);
 }

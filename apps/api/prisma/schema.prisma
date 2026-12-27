@@ -46,12 +46,22 @@ model Category {
 }
 
 model Generic {
-  id          Int        @id @default(autoincrement())
-  name        String     @unique
-  description String?
-  medicines   Medicine[]
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id                   Int        @id @default(autoincrement())
+  name                 String     @unique
+  description          String?
+  /// Pharmacy-sourced clinical text (Phase 15 enrichment). Not served by the
+  /// API until the sources' terms are settled.
+  /// Each field keeps its own source ("dawaai" or "dvago") and the page it was
+  /// taken from, for credit: the two fields can come from different sites.
+  indications          String?
+  indicationsSource    String?
+  indicationsSourceUrl String?
+  sideEffects          String?
+  sideEffectsSource    String?
+  sideEffectsSourceUrl String?
+  medicines            Medicine[]
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
 }
 
 model Manufacturer {
