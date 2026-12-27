@@ -16,6 +16,7 @@
     "crawl:dvago": "tsx src/sources/dvago.ts",
     "crawl:pharmacies": "tsx src/sources/crawl-pharmacies.ts",
     "match": "tsx src/sources/enrich-match.ts",
+    "apply:generic-texts": "tsx src/sources/apply-generic-texts.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
